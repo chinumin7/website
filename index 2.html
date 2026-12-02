@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MCU Codex</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1c1a17;--mute:#6b665d;--line:#ddd6c9;--accent:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c20;--ink:#f1ede6;--mute:#a09a8e;--line:#2d2d33;--accent:#ff5a4f}}
+:root[data-theme="dark"]{--bg:#121214;--card:#1c1c20;--ink:#f1ede6;--mute:#a09a8e;--line:#2d2d33;--accent:#ff5a4f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+.wrap{max-width:900px;margin:0 auto;padding:24px 18px 60px}
+h1{font-family:Impact,"Arial Narrow",sans-serif;letter-spacing:.06em;font-size:2.4rem;margin:0;font-weight:400}
+h1 span{color:var(--accent)}
+.sub{color:var(--mute);margin:4px 0 18px}
+input{width:100%;padding:12px 14px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:18px}
+.card{display:block;text-align:left;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;cursor:pointer;font:inherit}
+.card:hover{border-color:var(--accent)}
+.card b{font-size:1.15rem;display:block}
+.card small{color:var(--mute)}
+.back{display:inline-block;margin-bottom:14px;color:var(--accent);text-decoration:none;font-family:Arial,sans-serif;font-size:.9rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font:.9rem Arial,sans-serif}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tag{display:inline-block;font:.75rem Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
+.sec h3{margin:0 0 6px;font:.78rem Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.sec p{margin:0}
+ul{margin:0;padding-left:18px}
+.note{color:var(--mute);font-size:.85rem;margin-top:28px}
+.empty{color:var(--mute);margin-top:18px}
+.hero{text-align:center;padding:30px 0 8px}
+.hero h1{font-size:3.2rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center}
+.stat b{display:block;font:2.8rem Impact,"Arial Narrow",sans-serif;color:var(--accent);letter-spacing:.03em}
+.stat span{color:var(--mute);font:.8rem Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font:1rem Arial,sans-serif}
+details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-family:Arial,sans-serif}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:.85rem Arial,sans-serif;margin-top:10px}
+td,th{padding:5px 8px;text-align:left;border-bottom:1px solid var(--line)}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.row input{width:20px;height:20px;padding:0;accent-color:var(--accent);flex:none}
+.row small{margin-left:auto;color:var(--mute);font-family:Arial,sans-serif;text-align:right}
+.row.done span{text-decoration:line-through;color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px;overflow:hidden}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.gh{display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg);font:.78rem Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var DATA=[
+{id:"thor",name:"Thor",blurb:"God of Thunder",variants:[
+{n:"Thor Odinson (MCU)",origin:"Born in Asgard, son of Odin and Frigga. Raised as heir to the throne, banished to Earth in Thor (2011) to learn humility.",fate:"Survives the Infinity War and Endgame era, then leaves Earth with the Guardians of the Galaxy. In Thor: Love and Thunder he takes in Gorr’s daughter and raises her as a father figure.",rel:["Loki: adoptive brother","Odin and Frigga: parents","Jane Foster: former partner, later wields Mjolnir","Valkyrie: ally and fellow ruler of New Asgard"],comic:"Journey into Mystery #83 (Aug 1962)"},
+{n:"Rune King Thor (comics)",origin:"A transformed Thor Odinson of Earth-616. After Asgard’s fall he takes up the Odinforce and gains runic magic and forbidden knowledge from his travels through Yggdrasil.",fate:"Learns that Ragnarok is an endless cycle, then ends it by severing the Loom of Fate. Not yet confirmed for the MCU; it is fan speculation only.",rel:["Loki: confronted and defeated","Odin: whose power he inherits","Mangog: foe he erases with a spell"],comic:"Thor (vol. 2) #84 (Nov 2004), Ragnarok storyline"},{n:"King Thor (comics)",origin:"A far-future Thor from Earth-14412, drawn to resemble Odin, who rules the gods as an aged king.",fate:"Lives on in his distant era as a battle-worn king of the gods.",rel:["Young Thor: his past self","Odin: whom he visually echoes"],comic:"Thor: God of Thunder #1 (2012)"}]},
+{id:"loki",name:"Loki",blurb:"God of Mischief",variants:[
+{n:"Loki Laufeyson (MCU)",origin:"Born a Frost Giant of Jotunheim, adopted and raised in Asgard by Odin and Frigga.",fate:"The main-timeline Loki is killed by Thanos in Avengers: Infinity War. A 2012 variant escapes with the Tesseract and later joins the TVA story in the Loki series.",rel:["Thor: adoptive brother","Odin and Frigga: adoptive parents","Mobius: TVA ally","Sylvie: variant of himself"],comic:"Journey into Mystery #85 (Oct 1962)"}]},
+{id:"iron-man",name:"Iron Man",blurb:"Armored Avenger",variants:[
+{n:"Tony Stark (MCU)",origin:"New York billionaire inventor and weapons manufacturer who builds the first armor to escape captivity in Afghanistan.",fate:"Dies in Avengers: Endgame after using the Infinity Stones to defeat Thanos.",rel:["Pepper Potts: wife","Morgan Stark: daughter","Peter Parker: protégé","Rhodey: closest friend"],comic:"Tales of Suspense #39 (Mar 1963)"},
+{n:"Superior Iron Man (comics)",origin:"An Extremis-powered Tony who gets arrogant and trades the hero life for profit.",fate:"His arc ends as a cautionary story. Tony later returns to being the regular hero.",rel:["Pepper Potts: horrified ex","Rhodey: concerned friend"],comic:"Superior Iron Man #1 (Nov 2014)"}]},
+{id:"spider-man",name:"Spider-Man",blurb:"Friendly Neighborhood hero",variants:[
+{n:"Peter Parker (MCU)",origin:"Queens teenager bitten by a radioactive spider and recruited by Tony Stark into the Avengers.",fate:"After No Way Home, a spell makes the world forget him. Peter lives on his own in New York.",rel:["Aunt May: guardian, dies in No Way Home","MJ and Ned: closest friends","Tony Stark: mentor","Happy Hogan: family friend"],comic:"Amazing Fantasy #15 (Aug 1962)"},
+{n:"Iron Spider (MCU)",origin:"A nanotech suit Tony Stark gives Peter in Infinity War, with extra mechanical legs.",fate:"Peter is dusted in the suit in Infinity War and returns after Endgame.",rel:["Tony Stark: gave him the suit","Doctor Strange: ally on Titan"],comic:"Amazing Fantasy-era hero; the Iron Spider suit debuts in Amazing Spider-Man #529 (2006)"},
+{n:"Symbiote Spider-Man (comics)",origin:"Peter wears the alien black suit from Battleworld, which feeds on his aggression.",fate:"He rejects the suit, which later becomes Venom.",rel:["Eddie Brock: later host of the symbiote","Mary Jane Watson: love"],comic:"Amazing Spider-Man #252 (May 1984)"}]},
+{id:"doctor-strange",name:"Doctor Strange",blurb:"Sorcerer Supreme",variants:[{n:"Stephen Strange (MCU)",origin:"Brilliant New York neurosurgeon whose hands are ruined in a car crash. Seeks healing, finds Kamar-Taj and trains under the Ancient One.",fate:"Becomes Sorcerer Supreme and guardian of the Sanctum Sanctorum. Survives the Snap and later fights Wanda in Multiverse of Madness.",rel:["Wong: friend and fellow sorcerer","Christine Palmer: former love","Ancient One: mentor","Wanda Maximoff: ally turned foe"],comic:"Strange Tales #110 (July 1963)"},
+{n:"Strange Supreme (What If...?)",origin:"A Strange who loses Christine Palmer instead of his hands, then absorbs the multiverse’s magic trying to save her.",fate:"Stopped by the Watcher after consuming his own universe.",rel:["Christine Palmer: lost love","The Watcher: opponent"],comic:"No comic debut; What If...? season 1 (Marvel Studios)"}]},
+{id:"hulk",name:"Hulk",blurb:"Gamma-powered Avenger",variants:[
+{n:"Savage Hulk (MCU)",origin:"Bruce Banner is exposed to gamma radiation in an experiment gone wrong and becomes the Hulk when enraged.",fate:"Spends years as the raging Avenger until Bruce finds a way to merge with him.",rel:["Betty Ross: love interest","Natasha Romanoff: close friend","Thor: Sakaar teammate"],comic:"The Incredible Hulk #1 (May 1962)"},
+{n:"Professor Hulk (MCU)",origin:"Bruce and the Hulk merge into one mind with Banner’s intellect and Hulk’s strength.",fate:"Uses the Infinity Stones in Endgame to undo the Snap, damaging his arm. Later mentors his cousin Jennifer Walters.",rel:["Jennifer Walters: cousin","Thor: teammate","Tony Stark: Hulkbuster partner"],comic:"Smart Hulk-style merge in the comics: Professor Hulk, Incredible Hulk #377 (1991)"},
+{n:"World Breaker Hulk (comics)",origin:"Exiled to Sakaar by Earth’s heroes, the Hulk becomes a gladiator and then a king, fulfilling a prophecy as the world breaker.",fate:"Returns to Earth for revenge in World War Hulk. Thor: Ragnarok borrows the Sakaar setting.",rel:["Caiera the Oldstrong: wife","Korg and Miek: gladiator allies","Hiroim: Sakaar ally"],comic:"Incredible Hulk (vol. 2) #92 (2006), Planet Hulk storyline"},
+{n:"Infinity Hulk (MCU animation)",origin:"Bruce Banner sacrifices himself in Marvel Zombies episode 4, absorbing the raw energy of the Infinity Stones to stop it from unraveling the world.",fate:"Wanda Maximoff, Queen of the Dead, siphons his Infinity energy into herself.",rel:["Wanda Maximoff: his killer in this story","Bruce Banner: the man he becomes"],comic:"No comic debut; created for Marvel Zombies (Marvel Animation)"}]},
+{id:"captain-america",name:"Captain America",blurb:"First Avenger",variants:[{n:"Steve Rogers (MCU)",origin:"Frail Brooklyn kid turned super-soldier by the WWII serum. Frozen in ice, wakes up in the modern day.",fate:"Returns the Infinity Stones, stays in the past to live with Peggy, then returns as an old man and passes the shield to Sam Wilson.",rel:["Bucky Barnes: best friend","Peggy Carter: love","Sam Wilson: successor","Tony Stark: teammate and rival"],comic:"Captain America Comics #1 (Mar 1941)"}]},
+{id:"winter-soldier",name:"Winter Soldier",blurb:"Bucky Barnes",variants:[{n:"Bucky Barnes (MCU)",origin:"Steve’s childhood friend, believed killed in WWII. Captured, brainwashed and used by Hydra as an assassin for decades.",fate:"Freed from control, joins the Avengers, is Snapped and returns, then seeks redemption and later joins the Thunderbolts team.",rel:["Steve Rogers: best friend","Sam Wilson: reluctant partner","Sharon Carter: ally"],comic:"Winter Soldier identity: Captain America vol. 5 #1 (Jan 2005). Bucky: Captain America Comics #1 (1941)"}]},
+{id:"black-widow",name:"Black Widow",blurb:"Super-spy Avenger",variants:[{n:"Natasha Romanoff (MCU)",origin:"Russian orphan trained in the Red Room as an assassin, later defects to S.H.I.E.L.D.",fate:"Sacrifices herself on Vormir in Endgame to obtain the Soul Stone.",rel:["Clint Barton: closest friend","Yelena Belova: sister","Bruce Banner: close bond","Steve Rogers: partner"],comic:"Tales of Suspense #52 (Apr 1964)"}]},
+{id:"wanda",name:"Wanda Maximoff",blurb:"Scarlet Witch",variants:[{n:"Scarlet Witch (MCU)",origin:"Sokovian orphan given chaos magic through the Mind Stone, later revealed as the prophesied Scarlet Witch.",fate:"After the events of Multiverse of Madness, she brings Mount Wundagore down on herself, presumed dead.",rel:["Vision: husband","Pietro: twin brother","Billy and Tommy: sons","Agatha Harkness: rival"],comic:"X-Men #4 (Mar 1964)"}]},
+{id:"vision",name:"Vision",blurb:"Synthetic Avenger",variants:[{n:"Vision (MCU)",origin:"Created by Ultron and Tony Stark from vibranium and the Mind Stone, with J.A.R.V.I.S. as his core.",fate:"Killed by Thanos in Infinity War when the Mind Stone is ripped out.",rel:["Wanda Maximoff: love","Tony Stark: creator","Steve Rogers: ally"],comic:"The Avengers #57 (Oct 1968)"},{n:"White Vision (MCU)",origin:"Rebuilt by S.W.O.R.D. from the original’s body, without his memories, in WandaVision.",fate:"Regains Vision’s memories and leaves to find who he is.",rel:["Wanda: sees her as a stranger at first","Monica Rambeau: helps free him"],comic:"Vision (1989 limited series) uses a White Vision storyline"}]},
+{id:"black-panther",name:"Black Panther",blurb:"King of Wakanda",variants:[{n:"T’Challa (MCU)",origin:"Prince then king of Wakanda, protector of the nation and the vibranium supply.",fate:"Dusted in Infinity War and restored. Dies of illness before Wakanda Forever.",rel:["Shuri: sister","Okoye: general","Nakia: love","Killmonger: cousin and foe"],comic:"Fantastic Four #52 (July 1966)"}]},
+{id:"hawkeye",name:"Hawkeye",blurb:"Master archer",variants:[{n:"Clint Barton (MCU)",origin:"S.H.I.E.L.D. agent and expert marksman who joins the Avengers.",fate:"After the Snap he becomes Ronin, then returns to his family and passes the mantle to Kate Bishop.",rel:["Laura Barton: wife","Natasha Romanoff: closest friend","Kate Bishop: successor"],comic:"Tales of Suspense #57 (Sept 1964)"}]},
+{id:"ant-man",name:"Ant-Man",blurb:"Size-shifting hero",variants:[{n:"Scott Lang (MCU)",origin:"Ex-con electrician turned thief who receives the Ant-Man suit from Hank Pym.",fate:"Helps defeat Thanos via the Quantum Realm, survives Quantumania.",rel:["Cassie Lang: daughter","Hope van Dyne: partner","Hank Pym: mentor"],comic:"Marvel Premiere #47 (Apr 1979)"}]},
+{id:"captain-marvel",name:"Captain Marvel",blurb:"Cosmic powerhouse",variants:[{n:"Carol Danvers (MCU)",origin:"Air Force pilot given Kree-Tesseract powers in the 90s.",fate:"Joins the fight against Thanos and returns in The Marvels, working alongside Monica and Kamala.",rel:["Maria Rambeau: best friend","Monica Rambeau: goddaughter","Nick Fury: ally"],comic:"Marvel Super-Heroes #13 (Mar 1968)"}]},
+{id:"thanos",name:"Thanos",blurb:"The Mad Titan",variants:[{n:"Thanos (MCU)",origin:"A Titan convinced that half of all life must end to save the universe.",fate:"Dies in Endgame when the Snap with the Stones is undone. A 2014 variant is disintegrated.",rel:["Gamora and Nebula: adopted daughters","Ebony Maw and the Black Order: lieutenants"],comic:"Iron Man #55 (Feb 1973)"}]},
+{id:"star-lord",name:"Star-Lord",blurb:"Guardians leader",variants:[{n:"Peter Quill (MCU)",origin:"Earthling abducted as a child by Ravagers, raised by Yondu.",fate:"Survives Vol. 3 and returns to Earth to live with his grandfather.",rel:["Gamora: love","Rocket and Groot: family","Yondu: father figure"],comic:"Marvel Preview #4 (Jan 1976)"}]},
+{id:"falcon",name:"Falcon",blurb:"Wings of the Avengers",variants:[{n:"Sam Wilson (MCU)",origin:"Air Force veteran and counselor who joins Steve with a wingsuit.",fate:"Takes up Steve’s shield and becomes the new Captain America.",rel:["Steve Rogers: mentor","Bucky Barnes: partner","Isaiah Bradley: ally"],comic:"Captain America #117 (Sept 1969)"}]},
+{id:"jane-foster",name:"Jane Foster",blurb:"Mighty Thor",variants:[{n:"Mighty Thor (MCU)",origin:"Astrophysicist Jane Foster takes up Mjolnir while battling cancer in Thor: Love and Thunder.",fate:"Dies of cancer after the final battle and is welcomed to Valhalla by Heimdall.",rel:["Thor: ex-partner and ally","Heimdall: greets her in Valhalla","Valkyrie and Korg: teammates"],comic:"Journey into Mystery #84 (Sept 1962); becomes Thor in Thor vol. 4 #1 (2014)"}]},
+{id:"ironheart",name:"Ironheart",blurb:"Riri Williams",variants:[{n:"Riri Williams (MCU)",origin:"Teen engineering prodigy from Chicago who builds her own armor, inspired by Tony Stark’s work.",fate:"Introduced in Black Panther: Wakanda Forever, then stars in the Ironheart series.",rel:["Tony Stark: inspiration","Natalie: best friend","Parker Robbins: antagonist in the series"],comic:"Invincible Iron Man (vol. 3) #7 (Nov 2016)"}]},
+{id:"shuri",name:"Shuri",blurb:"Princess of Wakanda",variants:[{n:"Shuri (MCU)",origin:"T’Challa’s sister and Wakanda’s lead scientist.",fate:"Takes up the Black Panther mantle after grieving her brother in Wakanda Forever.",rel:["T’Challa: brother","Ramonda: mother","Okoye: ally"],comic:"Black Panther vol. 4 #2 (2005)"}]}
+];
+var WORKS=[
+["Iron Man","m",126,"2008-05-02"],["The Incredible Hulk","m",112,"2008-06-13"],["Iron Man 2","m",124,"2010-05-07"],["Thor","m",115,"2011-05-06"],["Captain America: The First Avenger","m",124,"2011-07-22"],["The Avengers","m",143,"2012-05-04"],
+["Iron Man 3","m",130,"2013-05-03"],["Thor: The Dark World","m",112,"2013-11-08"],["Captain America: The Winter Soldier","m",136,"2014-04-04"],["Guardians of the Galaxy","m",121,"2014-08-01"],["Avengers: Age of Ultron","m",141,"2015-05-01"],["Ant-Man","m",117,"2015-07-17"],
+["Captain America: Civil War","m",147,"2016-05-06"],["Doctor Strange","m",115,"2016-11-04"],["Guardians of the Galaxy Vol. 2","m",136,"2017-05-05"],["Spider-Man: Homecoming","m",133,"2017-07-07"],["Thor: Ragnarok","m",130,"2017-11-03"],["Black Panther","m",134,"2018-02-16"],["Avengers: Infinity War","m",149,"2018-04-27"],["Ant-Man and the Wasp","m",118,"2018-07-06"],["Captain Marvel","m",123,"2019-03-08"],["Avengers: Endgame","m",181,"2019-04-26"],["Spider-Man: Far From Home","m",129,"2019-07-02"],
+["Black Widow","m",134,"2021-07-09"],["Shang-Chi and the Legend of the Ten Rings","m",132,"2021-09-03"],["Eternals","m",156,"2021-11-05"],["Spider-Man: No Way Home","m",148,"2021-12-17"],["Doctor Strange in the Multiverse of Madness","m",126,"2022-05-06"],["Thor: Love and Thunder","m",119,"2022-07-08"],["Black Panther: Wakanda Forever","m",161,"2022-11-11"],
+["Ant-Man and the Wasp: Quantumania","m",125,"2023-02-17"],["Guardians of the Galaxy Vol. 3","m",150,"2023-05-05"],["The Marvels","m",105,"2023-11-10"],["Deadpool & Wolverine","m",128,"2024-07-26"],["Captain America: Brave New World","m",118,"2025-02-14"],["Thunderbolts*","m",127,"2025-05-02"],["The Fantastic Four: First Steps","m",115,"2025-07-25"],["Spider-Man: Brand New Day","m",150,"2026-07-31"],["Avengers: Doomsday","m",165,"2026-12-18"],
+["WandaVision","s",380,"2021-01-15"],["The Falcon and the Winter Soldier","s",330,"2021-03-19"],["Loki (S1)","s",285,"2021-06-09"],["What If...? (S1)","s",270,"2021-08-11"],["Hawkeye","s",285,"2021-11-24"],["Moon Knight","s",290,"2022-03-30"],["Ms. Marvel","s",270,"2022-06-08"],["She-Hulk: Attorney at Law","s",290,"2022-08-18"],["Werewolf by Night","s",54,"2022-10-07"],["The Guardians of the Galaxy Holiday Special","s",44,"2022-11-25"],["Secret Invasion","s",270,"2023-06-21"],["Loki (S2)","s",300,"2023-10-05"],["What If...? (S2)","s",270,"2023-12-22"],["Echo","s",215,"2024-01-09"],["X-Men ’97","s",330,"2024-03-20"],["Agatha All Along","s",345,"2024-09-18"],["What If...? (S3)","s",240,"2024-12-22"],["Your Friendly Neighborhood Spider-Man","s",250,"2025-01-29"],["Daredevil: Born Again (S1)","s",470,"2025-03-04"],["Ironheart","s",300,"2025-06-24"],["Eyes of Wakanda","s",100,"2025-08-01"],["Marvel Zombies","s",120,"2025-09-24"]
+];
+function sumM(a){return a.reduce(function(t,w){return t+w[2]},0)}
+function countUp(el,to,dec){var t0=null;function f(t){if(!t0)t0=t;var k=Math.min((t-t0)/900,1);el.textContent=(to*k).toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g,",");if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+function welcome(){
+ var now=new Date(),today=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2);
+ var out=WORKS.filter(function(w){return w[3]<=today}),up=WORKS.filter(function(w){return w[3]>today}).sort(function(a,b){return a[3]<b[3]?-1:1});
+ var mv=out.filter(function(w){return w[1]==="m"}),sh=out.filter(function(w){return w[1]==="s"});
+ var hm=sumM(mv)/60,hs=sumM(sh)/60;
+ var h='<div class="hero"><h1>MCU <span>CODEX</span></h1><p class="sub">Welcome. Every hero, every variant, and the whole universe by the numbers.</p></div>';
+ h+='<div class="stats"><div class="stat"><b data-to="'+mv.length+'" data-d="0">0</b><span>Movies released</span></div><div class="stat"><b data-to="'+sh.length+'" data-d="0">0</b><span>Shows and specials</span></div><div class="stat"><b data-to="'+(hm+hs)+'" data-d="1">0</b><span>Total hours of watching</span></div></div>';
+ h+='<p class="sub" style="text-align:center">Movies '+hm.toFixed(1)+' h · Shows about '+hs.toFixed(1)+' h · Totals update automatically from the release dates in the list.</p>';
+ if(up.length){var d=Math.ceil((new Date(up[0][3]+"T00:00:00")-now)/864e5);h+='<p style="text-align:center"><span class="tag">Next up</span><br><b>'+esc(up[0][0])+'</b> · '+(d<=0?"today":"in "+d+" day"+(d>1?"s":""))+'</p>'}
+ h+='<div class="btns"><a class="btn" href="#characters">Browse characters</a><a class="btn alt" href="#mark">Mark yours</a></div>';
+ h+='<details><summary>See every movie and show counted</summary><div class="tw"><table><tr><th>Title</th><th>Type</th><th>Runtime</th><th>Release</th></tr>'+WORKS.map(function(w){return '<tr><td>'+esc(w[0])+'</td><td>'+(w[1]==="m"?"Movie":"Show")+'</td><td>'+(w[1]==="s"?"~":"")+(w[2]/60).toFixed(1)+' h</td><td>'+w[3]+(w[3]>today?" (upcoming)":"")+'</td></tr>'}).join("")+'</table></div></details>';
+ h+='<p class="note">Movie runtimes are standard theatrical lengths. Show runtimes are approximate totals. To update, add or fix a row in the WORKS list and everything recalculates.</p>';
+ app.innerHTML=h;
+ Array.prototype.forEach.call(app.querySelectorAll(".stat b"),function(b){countUp(b,+b.dataset.to,+b.dataset.d)});
+}
+function todayStr(){var n=new Date();return n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2)}
+function loadW(){try{return JSON.parse(localStorage.getItem("mcu-watched")||"[]")}catch(e){return []}}
+function saveW(a){try{localStorage.setItem("mcu-watched",JSON.stringify(a))}catch(e){}}
+var ORDER=["Thor","Loki","Iron Man","Ironheart","Spider-Man","Doctor Strange","Hulk","Captain America","Falcon","Black Widow","Wanda","Black Panther","Hawkeye","Ant-Man","Captain Marvel","Guardians of the Galaxy","Avengers","Shang-Chi","Moon Knight","Ms. Marvel","Daredevil","Nick Fury","Deadpool","Eternals","Thunderbolts","Fantastic Four","X-Men","Echo","Werewolf by Night","What If...? and Zombies"];
+var CHAR={"Thor":"Thor","Thor: The Dark World":"Thor","Thor: Ragnarok":"Thor","Thor: Love and Thunder":"Thor","Loki (S1)":"Loki","Loki (S2)":"Loki","Iron Man":"Iron Man","Iron Man 2":"Iron Man","Iron Man 3":"Iron Man","Ironheart":"Ironheart","Spider-Man: Homecoming":"Spider-Man","Spider-Man: Far From Home":"Spider-Man","Spider-Man: No Way Home":"Spider-Man","Spider-Man: Brand New Day":"Spider-Man","Your Friendly Neighborhood Spider-Man":"Spider-Man","Doctor Strange":"Doctor Strange","Doctor Strange in the Multiverse of Madness":"Doctor Strange","The Incredible Hulk":"Hulk","She-Hulk: Attorney at Law":"Hulk","Captain America: The First Avenger":"Captain America","Captain America: The Winter Soldier":"Captain America","Captain America: Civil War":"Captain America","Captain America: Brave New World":"Captain America","The Falcon and the Winter Soldier":"Falcon","Black Widow":"Black Widow","WandaVision":"Wanda","Agatha All Along":"Wanda","Black Panther":"Black Panther","Black Panther: Wakanda Forever":"Black Panther","Eyes of Wakanda":"Black Panther","Hawkeye":"Hawkeye","Ant-Man":"Ant-Man","Ant-Man and the Wasp":"Ant-Man","Ant-Man and the Wasp: Quantumania":"Ant-Man","Captain Marvel":"Captain Marvel","The Marvels":"Captain Marvel","Guardians of the Galaxy":"Guardians of the Galaxy","Guardians of the Galaxy Vol. 2":"Guardians of the Galaxy","Guardians of the Galaxy Vol. 3":"Guardians of the Galaxy","The Guardians of the Galaxy Holiday Special":"Guardians of the Galaxy","The Avengers":"Avengers","Avengers: Age of Ultron":"Avengers","Avengers: Infinity War":"Avengers","Avengers: Endgame":"Avengers","Avengers: Doomsday":"Avengers","Shang-Chi and the Legend of the Ten Rings":"Shang-Chi","Moon Knight":"Moon Knight","Ms. Marvel":"Ms. Marvel","Daredevil: Born Again (S1)":"Daredevil","Secret Invasion":"Nick Fury","Deadpool & Wolverine":"Deadpool","Eternals":"Eternals","Thunderbolts*":"Thunderbolts","The Fantastic Four: First Steps":"Fantastic Four","X-Men ’97":"X-Men","Echo":"Echo","Werewolf by Night":"Werewolf by Night","What If...? (S1)":"What If...? and Zombies","What If...? (S2)":"What If...? and Zombies","What If...? (S3)":"What If...? and Zombies","Marvel Zombies":"What If...? and Zombies"};
+function grp(t){return CHAR[t]||"Other"}
+var msort="char";
+var mf="all";
+function markPage(){
+ var list=WORKS.filter(function(w){return w[3]<=todayStr()}).sort(function(a,b){return a[3]<b[3]?-1:a[3]>b[3]?1:0});
+ var seen=loadW();
+ function stats(){
+  var w=list.filter(function(x){return seen.indexOf(x[0])>-1}),n=list.length-w.length;
+  var wm=w.filter(function(x){return x[1]==="m"}).length,ws=w.length-wm;
+  var hw=sumM(w)/60,hl=sumM(list)/60-hw,pct=Math.round(100*w.length/list.length);
+  document.getElementById("ms").innerHTML='<div class="stats"><div class="stat"><b>'+w.length+' / '+list.length+'</b><span>Watched</span></div><div class="stat"><b>'+n+'</b><span>Still to watch</span></div><div class="stat"><b>'+hw.toFixed(1)+' h</b><span>Hours watched</span></div><div class="stat"><b>'+hl.toFixed(1)+' h</b><span>Hours left</span></div></div><p class="sub" style="margin:0">'+wm+' movies and '+ws+' shows watched · '+pct+'% complete</p><div class="bar"><i style="width:'+pct+'%"></i></div>';
+ }
+ function vis(){return list.filter(function(x){return mf==="all"||x[1]===mf})}
+ function rowHtml(x){var i=list.indexOf(x),on=seen.indexOf(x[0])>-1;
+   return '<label class="row'+(on?" done":"")+'"><input type="checkbox" data-i="'+i+'"'+(on?" checked":"")+'><span>'+esc(x[0])+'</span><small>'+(x[1]==="m"?"Movie":"Show")+' · '+(x[1]==="s"?"~":"")+(x[2]/60).toFixed(1)+' h<br>'+x[3].slice(0,4)+'</small></label>'}
+ function rows(){
+  var v=vis(),h="";
+  if(msort==="char"){ORDER.concat(["Other"]).forEach(function(g){var it=v.filter(function(x){return grp(x[0])===g});if(!it.length)return;
+   var dn=it.filter(function(x){return seen.indexOf(x[0])>-1}).length;
+   h+='<div class="gh"><b>'+esc(g)+'</b><span>'+dn+' / '+it.length+' watched</span></div>'+it.map(rowHtml).join("")})}
+  else h=v.map(rowHtml).join("");
+  document.getElementById("ml").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll("#ml input"),function(c){c.onchange=function(){
+   var t=list[+c.dataset.i][0],k=seen.indexOf(t);
+   if(c.checked&&k<0)seen.push(t);if(!c.checked&&k>-1)seen.splice(k,1);
+   saveW(seen);stats();rows()}});
+ }
+ var h='<a class="back" href="#">← Welcome</a><h1>MARK <span>YOURS</span></h1><p class="sub">Tick what you have watched. Your counts update instantly and are saved in this browser.</p><div id="ms"></div>';
+ h+='<div class="ctl">'+["all","m","s"].map(function(k){return '<button class="tab'+(mf===k?" on":"")+'" data-f="'+k+'">'+(k==="all"?"All":k==="m"?"Movies":"Shows")+'</button>'}).join("")+'<button class="tab" id="mt" style="margin-left:auto">'+(msort==="char"?"Sorted by character":"Sorted by release")+'</button><button class="tab" id="ma">Mark all shown</button><button class="tab" id="mc">Clear all</button></div><div class="list" id="ml"></div>';
+ app.innerHTML=h;stats();rows();
+ Array.prototype.forEach.call(app.querySelectorAll("[data-f]"),function(b){b.onclick=function(){mf=b.dataset.f;markPage()}});
+ document.getElementById("mt").onclick=function(){msort=msort==="char"?"rel":"char";markPage()};
+ document.getElementById("ma").onclick=function(){vis().forEach(function(x){if(seen.indexOf(x[0])<0)seen.push(x[0])});saveW(seen);stats();rows()};
+ document.getElementById("mc").onclick=function(){seen=[];saveW(seen);stats();rows()};
+}
+var app=document.getElementById("app"),vi=0;
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function home(q){
+ q=(q||"").toLowerCase();
+ var list=DATA.filter(function(c){return (c.name+" "+c.variants.map(function(v){return v.n}).join(" ")).toLowerCase().indexOf(q)>-1});
+ var h='<a class="back" href="#">← Welcome</a><h1>MCU <span>CODEX</span></h1><p class="sub">Every character, every variant. Pick one to see origin, fate, relationships and comic debut.</p>';
+ h+='<input id="q" placeholder="Search characters or variants" value="'+esc(q)+'">';
+ h+='<div class="grid">'+list.map(function(c){return '<a class="card" href="#'+c.id+'"><b>'+esc(c.name)+'</b><small>'+esc(c.blurb)+' · '+c.variants.length+' variant'+(c.variants.length>1?"s":"")+'</small></a>'}).join("")+'</div>';
+ if(!list.length)h+='<p class="empty">No matches.</p>';
+ h+='<p class="note">Starter set of characters. Details are summarized from public sources; double-check before publishing.</p>';
+ app.innerHTML=h;
+ var i=document.getElementById("q");
+ i.addEventListener("input",function(){var p=i.selectionStart;home(i.value);var n=document.getElementById("q");n.focus();n.setSelectionRange(p,p)});
+}
+function detail(c){
+ var v=c.variants[vi]||c.variants[0];
+ var h='<a class="back" href="#characters">← All characters</a><h1>'+esc(c.name)+'</h1><p class="sub">'+esc(c.blurb)+'</p>';
+ h+='<div class="tabs">'+c.variants.map(function(x,i){return '<button class="tab'+(i===vi?" on":"")+'" data-i="'+i+'">'+esc(x.n)+'</button>'}).join("")+'</div>';
+ h+='<span class="tag">Variant</span><h2 style="margin:2px 0 0">'+esc(v.n)+'</h2>';
+ h+='<div class="sec"><h3>Origin</h3><p>'+esc(v.origin)+'</p></div>';
+ h+='<div class="sec"><h3>Fate</h3><p>'+esc(v.fate)+'</p></div>';
+ h+='<div class="sec"><h3>Personal relationships</h3><ul>'+v.rel.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul></div>';
+ h+='<div class="sec"><h3>First comic appearance</h3><p>'+esc(v.comic)+'</p></div>';
+ app.innerHTML=h;
+ Array.prototype.forEach.call(app.querySelectorAll(".tab"),function(b){b.onclick=function(){vi=+b.dataset.i;detail(c)}});
+}
+function route(){
+ var id=location.hash.slice(1);vi=0;
+ var c=DATA.filter(function(x){return x.id===id})[0];
+ if(c)detail(c);else if(id==="characters")home("");else if(id==="mark")markPage();else welcome();
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>

@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MCU Codex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ee;
+  --card:#ffffff;
+  --ink:#1a1816;
+  --mute:#676158;
+  --line:#ded7ca;
+  --accent:#b3261e;
+  --gold:#e6b800;
+  --dot:rgba(28,26,23,.08);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111114;
+    --card:#1a1a1f;
+    --ink:#f2eee7;
+    --mute:#9d978c;
+    --line:#2b2b33;
+    --accent:#ff5a4f;
+    --dot:rgba(255,255,255,.07);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111114;
+  --card:#1a1a1f;
+  --ink:#f2eee7;
+  --mute:#9d978c;
+  --line:#2b2b33;
+  --accent:#ff5a4f;
+  --dot:rgba(255,255,255,.07);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.6;
+  transition:background .2s ease,color .2s ease;
+}
+.wrap{max-width:920px;margin:0 auto;padding:18px 18px 68px}
+
+/* Floating frosted-glass navigation */
+.nav{
+  position:sticky;
+  top:12px;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  width:fit-content;
+  margin:0 auto 22px;
+  padding:6px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:color-mix(in srgb,var(--card) 78%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 8px 24px rgba(0,0,0,.08);
+}
+.nav a{
+  padding:8px 16px;
+  border-radius:999px;
+  color:var(--ink);
+  text-decoration:none;
+  font-size:.88rem;
+  font-weight:600;
+  transition:background .15s ease,color .15s ease;
+}
+.nav a:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.nav a.on{background:var(--accent);color:#fff}
+.theme-btn{
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  border-radius:999px;
+  width:36px;
+  height:36px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:1rem;
+  transition:transform .15s ease,border-color .15s ease;
+}
+.theme-btn:hover{border-color:var(--accent);transform:scale(1.06)}
+
+/* Typography */
+h1{
+  font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif;
+  letter-spacing:.05em;
+  font-size:3rem;
+  line-height:1;
+  margin:0;
+  font-weight:400;
+}
+h1 span{color:var(--accent)}
+h2{font-size:1.35rem;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 18px;font-size:.96rem}
+
+/* Comic-book halftone hero */
+.hero{
+  text-align:center;
+  padding:36px 20px 24px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background-color:var(--card);
+  background-image:radial-gradient(var(--dot) 1.5px,transparent 1.5px);
+  background-size:12px 12px;
+  margin-bottom:8px;
+}
+.hero h1{font-size:4.2rem}
+.hero .sub{max-width:520px;margin:8px auto 0}
+
+/* Inputs */
+input[type="text"],input:not([type]){
+  width:100%;
+  padding:12px 16px;
+  font:inherit;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--ink);
+  outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input[type="text"]:focus,input:not([type]):focus{
+  border-color:var(--accent);
+  box-shadow:3px 3px 0 var(--accent);
+}
+
+/* Cards & comic offset shadows */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:18px}
+.card{
+  position:relative;
+  display:block;
+  text-align:left;
+  padding:16px 16px 16px 20px;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  background:var(--card);
+  color:inherit;
+  text-decoration:none;
+  cursor:pointer;
+  overflow:hidden;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:5px;
+  background:var(--card-accent,var(--accent));
+}
+.card:hover{
+  border-color:var(--card-accent,var(--accent));
+  transform:translate(-3px,-3px);
+  box-shadow:5px 5px 0 var(--card-accent,var(--accent));
+}
+.card b{font-size:1.08rem;font-weight:700;display:block;margin-bottom:2px}
+.card small{color:var(--mute);font-size:.82rem;display:block}
+
+/* Character detail */
+.back{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:14px;
+  color:var(--accent);
+  text-decoration:none;
+  font-size:.9rem;
+  font-weight:600;
+}
+.back:hover{text-decoration:underline}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{
+  padding:8px 14px;
+  border:1.5px solid var(--line);
+  border-radius:999px;
+  background:var(--card);
+  color:var(--ink);
+  cursor:pointer;
+  font:.86rem "Inter",sans-serif;
+  font-weight:600;
+  transition:all .15s ease;
+}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tag{
+  display:inline-block;
+  font-size:.74rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  color:var(--accent);
+}
+.sec{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:16px 18px;
+  margin-top:12px;
+}
+.sec h3{
+  margin:0 0 8px;
+  font-size:.76rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.sec p{margin:0}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:4px}
+.note{color:var(--mute);font-size:.83rem;margin-top:26px}
+.empty{color:var(--mute);margin-top:18px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:22px 0}
+.stat{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:20px 16px;
+  text-align:center;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.stat:hover{
+  border-color:var(--accent);
+  transform:translate(-2px,-2px);
+  box-shadow:4px 4px 0 var(--accent);
+}
+.stat b{
+  display:block;
+  font:3.1rem/1 "Bebas Neue",Impact,"Arial Narrow",sans-serif;
+  color:var(--accent);
+  letter-spacing:.03em;
+  margin-bottom:4px;
+}
+.stat span{
+  color:var(--mute);
+  font-size:.76rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+}
+
+/* Buttons */
+.btn{
+  display:inline-block;
+  padding:12px 24px;
+  border-radius:999px;
+  background:var(--accent);
+  color:#fff;
+  text-decoration:none;
+  font-size:.94rem;
+  font-weight:600;
+  border:1.5px solid var(--accent);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn.alt{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+
+/* Collapsible table */
+details{
+  margin-top:22px;
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:14px 18px;
+}
+summary{cursor:pointer;font-weight:600;font-size:.94rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin-top:12px}
+td,th{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+
+/* Watch tracker rows & progress bar */
+.row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 14px;
+  border-bottom:1px solid var(--line);
+  cursor:pointer;
+  transition:background .12s ease;
+}
+.row:last-child{border-bottom:0}
+.row:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.row input{width:19px;height:19px;padding:0;accent-color:var(--accent);flex:none;cursor:pointer}
+.row small{margin-left:auto;color:var(--mute);font-size:.8rem;text-align:right}
+.row.done span{text-decoration:line-through;color:var(--mute)}
+.bar{height:11px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s ease}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.list{background:none;border:0;border-radius:0;overflow:visible;margin-top:14px}
+.grp{margin-top:20px}
+.gl{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-top:0;
+  border-radius:0 0 14px 14px;
+  overflow:hidden;
+}
+.list>.gl:only-child,.sec .gl{border-top:1.5px solid var(--line);border-radius:12px}
+
+/* Phase & Character Banners */
+.ban{
+  position:relative;
+  min-height:185px;
+  overflow:hidden;
+  color:#fff;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:10px;
+  padding:18px;
+  border-radius:14px 14px 0 0;
+  border:1.5px solid transparent;
+  transition:box-shadow .25s ease,border-color .25s ease;
+}
+.ban::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.74),transparent 65%)}
+.ban .art{position:absolute;right:-8px;top:-14px;width:210px;height:210px;opacity:.28}
+.ban .art.big{font:150px/1 "Bebas Neue",Impact,sans-serif;width:auto;height:auto;right:22px;top:4px}
+.ban .num{position:absolute;left:16px;top:6px;font:90px/1 "Bebas Neue",Impact,sans-serif;opacity:.26}
+.ban img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bt,.chip{position:relative;z-index:1}
+.bt b{
+  display:block;
+  font:2.4rem/1 "Bebas Neue",Impact,"Arial Narrow",sans-serif;
+  letter-spacing:.04em;
+  font-weight:400;
+}
+.bt small{opacity:.9;font-size:.84rem}
+.chip{
+  background:rgba(0,0,0,.55);
+  border:1px solid rgba(255,255,255,.22);
+  padding:6px 13px;
+  border-radius:999px;
+  font-size:.78rem;
+  font-weight:600;
+  white-space:nowrap;
+}
+.ban img.por{
+  left:auto;
+  right:0;
+  width:46%;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 45%);
+  mask-image:linear-gradient(to right,transparent,#000 45%);
+}
+.ban.hasph .art{display:none}
+
+
+/* 100% Completion Gold Reward & Shimmer */
+@keyframes shimmer{
+  0%{background-position:-200% 0}
+  100%{background-position:200% 0}
+}
+.ban.complete{
+  border-color:var(--gold);
+  box-shadow:0 0 0 1px var(--gold),0 8px 24px rgba(230,184,0,.22);
+}
+.ban.complete .chip{
+  border-color:var(--gold);
+  color:#fff8d6;
+  background:linear-gradient(110deg,rgba(180,130,0,.78) 25%,rgba(255,220,90,.92) 50%,rgba(180,130,0,.78) 75%);
+  background-size:200% 100%;
+  animation:shimmer 2.8s linear infinite;
+}
+
+/* Timeline badge */
+.tnum{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:26px;
+  height:24px;
+  padding:0 6px;
+  border-radius:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent);
+  font-size:.75rem;
+  font-weight:700;
+  flex:none;
+}
+
+@media (max-width:560px){
+  .hero h1{font-size:3.2rem}
+  h1{font-size:2.4rem}
+  .nav{width:100%;justify-content:center}
+}
+
+
+/* Account & Auth Modal */
+.auth-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 13px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  font:.82rem "Inter",sans-serif;
+  font-weight:600;
+  cursor:pointer;
+  transition:border-color .15s ease,transform .15s ease;
+}
+.auth-btn:hover{border-color:var(--accent);transform:scale(1.03)}
+.auth-dot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.auth-dot.ok{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.6)}
+.auth-dot.busy{background:#f59e0b}
+.modal-bg{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(0,0,0,.58);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:100%;
+  max-width:420px;
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:0 20px 50px rgba(0,0,0,.28);
+  position:relative;
+  max-height:90vh;
+  overflow-y:auto;
+}
+.modal-x{
+  position:absolute;
+  top:14px;
+  right:14px;
+  width:32px;
+  height:32px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:1.1rem;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.modal-x:hover{border-color:var(--accent);color:var(--accent)}
+.modal h2{
+  font-family:"Bebas Neue",Impact,sans-serif;
+  font-size:2rem;
+  letter-spacing:.04em;
+  font-weight:400;
+  margin:0 0 4px;
+}
+.modal h2 span{color:var(--accent)}
+.mtabs{display:flex;gap:6px;margin:14px 0 16px}
+.mtabs button{
+  flex:1;
+  padding:8px 10px;
+  border-radius:10px;
+  border:1.5px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  font:.84rem "Inter",sans-serif;
+  font-weight:600;
+  cursor:pointer;
+}
+.mtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mfield{margin-bottom:10px}
+.mfield label{display:block;font-size:.76rem;font-weight:600;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.mfield input,.mfield textarea{
+  width:100%;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1.5px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  font:.9rem "Inter",sans-serif;
+  outline:none;
+}
+.mfield input:focus,.mfield textarea:focus{border-color:var(--accent)}
+.mfield textarea{min-height:76px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem}
+.mbtn{
+  width:100%;
+  padding:11px 16px;
+  border-radius:10px;
+  border:1.5px solid var(--accent);
+  background:var(--accent);
+  color:#fff;
+  font:.9rem "Inter",sans-serif;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:6px;
+}
+.mbtn:hover{filter:brightness(1.06)}
+.mbtn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.mbtn.alt:hover{border-color:var(--accent)}
+.mbtn.danger{background:transparent;color:#dc2626;border-color:#dc2626}
+.mdiv{text-align:center;color:var(--mute);font-size:.78rem;margin:12px 0;position:relative}
+.mdiv::before,.mdiv::after{content:"";position:absolute;top:50%;width:40%;height:1px;background:var(--line)}
+.mdiv::before{left:0}.mdiv::after{right:0}
+.mmsg{
+  font-size:.82rem;
+  padding:9px 11px;
+  border-radius:10px;
+  margin:10px 0 0;
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  color:var(--ink);
+}
+.mmsg.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.38)}
+.muser{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  border-radius:12px;
+  background:var(--bg);
+  border:1px solid var(--line);
+  margin-bottom:12px;
+}
+.mava{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:var(--accent);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:1rem;
+  flex:none;
+}
+.muser b{display:block;font-size:.94rem;word-break:break-all}
+.muser small{color:var(--mute);font-size:.78rem}
+.mlink{background:none;border:0;color:var(--accent);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;padding:0;margin-top:8px}
+.mlink:hover{text-decoration:underline}
+
+
+/* Developer Dashboard */
+.nav a.dev-link{display:none;border:1px dashed var(--accent);color:var(--accent)}
+.nav a.dev-link.show{display:inline-block}
+.nav a.dev-link.on{background:var(--accent);color:#fff;border-style:solid}
+.dev-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.pill{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:.74rem;
+  font-weight:600;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent);
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav">
+  <a href="#home" data-page="home" class="on">Home</a>
+  <a href="#browse" data-page="browse">Browse</a>
+  <a href="#mark" data-page="mark">Mark yours</a>
+  <a href="#dev" data-page="dev" class="dev-link" id="devNavLink">Dev</a>
+</nav>
+<div id="app"></div>
+<div class="modal-bg" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal">
+    <button class="modal-x" id="authClose" type="button" aria-label="Close">×</button>
+    <h2 id="authTitle">CLOUD <span>SYNC</span></h2>
+    <p class="sub" style="margin:2px 0 10px;font-size:.86rem">Save your watched progress across all your devices.</p>
+    <div id="authBody"></div>
+  </div>
+</div>
+</div>
+<script>
+// Shared helpers: icons, storage, counters, theme toggle, dynamic accent
+var app=document.getElementById("app"),vi=0;
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function sumM(a){return a.reduce(function(t,w){return t+w[2]},0)}
+function countUp(el,to,dec){var t0=null;function f(t){if(!t0)t0=t;var k=Math.min((t-t0)/900,1);el.textContent=(to*k).toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g,",");if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+function todayStr(){var n=new Date();return n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2)}
+function loadW(){try{return JSON.parse(localStorage.getItem("mcu-watched")||"[]")}catch(e){return []}}
+function saveW(a){try{localStorage.setItem("mcu-watched",JSON.stringify(a))}catch(e){}if(window.cloudPushWatched)window.cloudPushWatched(a);}
+
+// Dynamic character accent color
+function setAccent(hex){
+  if(hex){document.documentElement.style.setProperty("--accent",hex);}
+  else{document.documentElement.style.removeProperty("--accent");}
+}
+
+// Light / Dark theme toggle
+(function initTheme(){
+  var saved=null;
+  try{saved=localStorage.getItem("mcu-theme")}catch(e){}
+  if(saved==="dark"||saved==="light"){
+    document.documentElement.setAttribute("data-theme",saved);
+  }
+  function isDark(){
+    var t=document.documentElement.getAttribute("data-theme");
+    if(t==="dark")return true;
+    if(t==="light")return false;
+    return window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  var nav=document.querySelector(".nav");
+  if(nav){
+    var btn=document.createElement("button");
+    btn.className="theme-btn";
+    btn.type="button";
+    btn.title="Toggle light/dark mode";
+    btn.setAttribute("aria-label","Toggle light or dark mode");
+    function paint(){btn.textContent=isDark()?"☀️":"🌙"}
+    paint();
+    btn.onclick=function(){
+      var next=isDark()?"light":"dark";
+      document.documentElement.setAttribute("data-theme",next);
+      try{localStorage.setItem("mcu-theme",next)}catch(e){}
+      paint();
+    };
+    nav.appendChild(btn);
+  }
+})();
+
+var SYM={bolt:"M13 2L4 14h6l-1 8 9-12h-6z",star:"M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z",reactor:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",web:"M12 2v20M2 12h20M5 5l14 14M19 5L5 19",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",claws:"M6 3l3 18M12 2v20M18 3l-3 18",shield:"M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z",hex:"M12 2l9 5v10l-9 5-9-5V7z",moon:"M15 3a9 9 0 1 0 6 12 7 7 0 0 1-6-12z",arrow:"M3 21L21 3M21 3h-8M21 3v8",diamond:"M12 2l10 10-10 10L2 12z",tri:"M12 3l9 16H3z",horns:"M5 3c-1 8 2 12 7 15 5-3 8-7 7-15",wing:"M2 14c6-2 8-6 10-10 2 4 4 8 10 10-5 1-8 0-10 6-2-6-5-5-10-6z",hourglass:"M6 3h12L12 12l6 9H6l6-9z",planet:"M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM2 14c3 3 17-3 20-4"};
+var CI={
+  "Thor":["#1f4e8c","bolt"],
+  "Loki":["#1f6b3a","horns"],
+  "Iron Man":["#a4161a","reactor"],
+  "Ironheart":["#7b2d8e","reactor"],
+  "Spider-Man":["#c1121f","web"],
+  "Doctor Strange":["#b5651d","eye"],
+  "Hulk":["#2d6a4f","hex"],
+  "Captain America":["#1d3557","shield"],
+  "Winter Soldier":["#475569","star"],
+  "Falcon":["#6b705c","wing"],
+  "Black Widow":["#2b2b2b","hourglass"],
+  "Wanda":["#9d0208","diamond"],
+  "Wanda Maximoff":["#9d0208","diamond"],
+  "Vision":["#b45309","diamond"],
+  "Black Panther":["#3a0ca3","claws"],
+  "Shuri":["#5b21b6","claws"],
+  "Hawkeye":["#5a189a","arrow"],
+  "Ant-Man":["#8d0801","tri"],
+  "Captain Marvel":["#0b4f9e","star"],
+  "Guardians of the Galaxy":["#d97706","planet"],
+  "Star-Lord":["#d97706","planet"],
+  "Thanos":["#6b21a8","diamond"],
+  "Jane Foster":["#2563eb","bolt"],
+  "Avengers":["#0b3d91","A"],
+  "Shang-Chi":["#b8860b","reactor"],
+  "Moon Knight":["#52525b","moon"],
+  "Ms. Marvel":["#d6336c","bolt"],
+  "Daredevil":["#9b1c1c","horns"],
+  "Nick Fury":["#333","F"],
+  "Deadpool":["#991b1b","D"],
+  "Wolverine":["#ca8a04","claws"],
+  "Eternals":["#8d6e63","diamond"],
+  "Thunderbolts":["#3f3f46","bolt"],
+  "Fantastic Four":["#1d4ed8","4"],
+  "X-Men":["#b45309","X"],
+  "Echo":["#6d28d9","claws"],
+  "Werewolf by Night":["#2f2f2f","moon"],
+  "What If...? and Zombies":["#0f766e","?"]
+};
+var PH={
+  1:["Phase One","Assembling the Avengers","Infinity Saga","#b3261e","star"],
+  2:["Phase Two","Aftermath and Expansion","Infinity Saga","#1d4e89","bolt"],
+  3:["Phase Three","The Road to Infinity","Infinity Saga","#6a1b9a","tri"],
+  4:["Phase Four","The Multiverse Opens","Multiverse Saga","#0f766e","diamond"],
+  5:["Phase Five","Cracks in Reality","Multiverse Saga","#b45309","web"],
+  6:["Phase Six","The Gathering Storm","Multiverse Saga","#334155","reactor"]
+};
+function phase(d){return d<"2013-01-01"?1:d<"2016-01-01"?2:d<"2021-01-01"?3:d<"2023-01-01"?4:d<"2025-07-01"?5:6}
+function glyph(g,tx){return SYM[g]?'<g transform="'+tx+'" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+SYM[g]+'"/></g>':'<text x="24" y="33" text-anchor="middle" font-size="24" font-family="Bebas Neue,Impact,Arial,sans-serif" fill="#fff">'+esc(g)+'</text>'}
+function icon(n){var c=CI[n]||["#555",n.charAt(0)];return '<svg viewBox="0 0 48 48" role="img" aria-label="'+esc(n)+'"><rect width="48" height="48" rx="10" fill="'+c[0]+'"/>'+glyph(c[1],"translate(12 12)")+'</svg>'}
+function phaseIcon(n){var P=PH[n];return '<svg viewBox="0 0 48 48" role="img" aria-label="'+P[0]+'"><rect width="48" height="48" rx="10" fill="'+P[3]+'"/>'+glyph(P[4],"translate(5 4) scale(.85)")+'<text x="41" y="43" text-anchor="end" font-size="16" font-family="Bebas Neue,Impact,Arial,sans-serif" fill="#fff">'+n+'</text></svg>'}
+
+// Movies and shows list, runtimes, release dates, character groups, and in-universe timeline order.
+var WORKS=[
+["Iron Man","m",126,"2008-05-02"],["The Incredible Hulk","m",112,"2008-06-13"],["Iron Man 2","m",124,"2010-05-07"],["Thor","m",115,"2011-05-06"],["Captain America: The First Avenger","m",124,"2011-07-22"],["The Avengers","m",143,"2012-05-04"],
+["Iron Man 3","m",130,"2013-05-03"],["Thor: The Dark World","m",112,"2013-11-08"],["Captain America: The Winter Soldier","m",136,"2014-04-04"],["Guardians of the Galaxy","m",121,"2014-08-01"],["Avengers: Age of Ultron","m",141,"2015-05-01"],["Ant-Man","m",117,"2015-07-17"],
+["Captain America: Civil War","m",147,"2016-05-06"],["Doctor Strange","m",115,"2016-11-04"],["Guardians of the Galaxy Vol. 2","m",136,"2017-05-05"],["Spider-Man: Homecoming","m",133,"2017-07-07"],["Thor: Ragnarok","m",130,"2017-11-03"],["Black Panther","m",134,"2018-02-16"],["Avengers: Infinity War","m",149,"2018-04-27"],["Ant-Man and the Wasp","m",118,"2018-07-06"],["Captain Marvel","m",123,"2019-03-08"],["Avengers: Endgame","m",181,"2019-04-26"],["Spider-Man: Far From Home","m",129,"2019-07-02"],
+["Black Widow","m",134,"2021-07-09"],["Shang-Chi and the Legend of the Ten Rings","m",132,"2021-09-03"],["Eternals","m",156,"2021-11-05"],["Spider-Man: No Way Home","m",148,"2021-12-17"],["Doctor Strange in the Multiverse of Madness","m",126,"2022-05-06"],["Thor: Love and Thunder","m",119,"2022-07-08"],["Black Panther: Wakanda Forever","m",161,"2022-11-11"],
+["Ant-Man and the Wasp: Quantumania","m",125,"2023-02-17"],["Guardians of the Galaxy Vol. 3","m",150,"2023-05-05"],["The Marvels","m",105,"2023-11-10"],["Deadpool & Wolverine","m",128,"2024-07-26"],["Captain America: Brave New World","m",118,"2025-02-14"],["Thunderbolts*","m",127,"2025-05-02"],["The Fantastic Four: First Steps","m",115,"2025-07-25"],["Spider-Man: Brand New Day","m",150,"2026-07-31"],["Avengers: Doomsday","m",165,"2026-12-18"],
+["WandaVision","s",380,"2021-01-15"],["The Falcon and the Winter Soldier","s",330,"2021-03-19"],["Loki (S1)","s",285,"2021-06-09"],["What If...? (S1)","s",270,"2021-08-11"],["Hawkeye","s",285,"2021-11-24"],["Moon Knight","s",290,"2022-03-30"],["Ms. Marvel","s",270,"2022-06-08"],["She-Hulk: Attorney at Law","s",290,"2022-08-18"],["Werewolf by Night","s",54,"2022-10-07"],["The Guardians of the Galaxy Holiday Special","s",44,"2022-11-25"],["Secret Invasion","s",270,"2023-06-21"],["Loki (S2)","s",300,"2023-10-05"],["What If...? (S2)","s",270,"2023-12-22"],["Echo","s",215,"2024-01-09"],["X-Men ’97","s",330,"2024-03-20"],["Agatha All Along","s",345,"2024-09-18"],["What If...? (S3)","s",240,"2024-12-22"],["Your Friendly Neighborhood Spider-Man","s",250,"2025-01-29"],["Daredevil: Born Again (S1)","s",470,"2025-03-04"],["Ironheart","s",300,"2025-06-24"],["Eyes of Wakanda","s",100,"2025-08-01"],["Marvel Zombies","s",120,"2025-09-24"]
+];
+
+var ORDER=["Thor","Loki","Iron Man","Ironheart","Spider-Man","Doctor Strange","Hulk","Captain America","Falcon","Black Widow","Wanda","Black Panther","Hawkeye","Ant-Man","Captain Marvel","Guardians of the Galaxy","Avengers","Shang-Chi","Moon Knight","Ms. Marvel","Daredevil","Nick Fury","Deadpool","Eternals","Thunderbolts","Fantastic Four","X-Men","Echo","Werewolf by Night","What If...? and Zombies"];
+
+var CHAR={"Thor":"Thor","Thor: The Dark World":"Thor","Thor: Ragnarok":"Thor","Thor: Love and Thunder":"Thor","Loki (S1)":"Loki","Loki (S2)":"Loki","Iron Man":"Iron Man","Iron Man 2":"Iron Man","Iron Man 3":"Iron Man","Ironheart":"Ironheart","Spider-Man: Homecoming":"Spider-Man","Spider-Man: Far From Home":"Spider-Man","Spider-Man: No Way Home":"Spider-Man","Spider-Man: Brand New Day":"Spider-Man","Your Friendly Neighborhood Spider-Man":"Spider-Man","Doctor Strange":"Doctor Strange","Doctor Strange in the Multiverse of Madness":"Doctor Strange","The Incredible Hulk":"Hulk","She-Hulk: Attorney at Law":"Hulk","Captain America: The First Avenger":"Captain America","Captain America: The Winter Soldier":"Captain America","Captain America: Civil War":"Captain America","Captain America: Brave New World":"Captain America","The Falcon and the Winter Soldier":"Falcon","Black Widow":"Black Widow","WandaVision":"Wanda","Agatha All Along":"Wanda","Black Panther":"Black Panther","Black Panther: Wakanda Forever":"Black Panther","Eyes of Wakanda":"Black Panther","Hawkeye":"Hawkeye","Ant-Man":"Ant-Man","Ant-Man and the Wasp":"Ant-Man","Ant-Man and the Wasp: Quantumania":"Ant-Man","Captain Marvel":"Captain Marvel","The Marvels":"Captain Marvel","Guardians of the Galaxy":"Guardians of the Galaxy","Guardians of the Galaxy Vol. 2":"Guardians of the Galaxy","Guardians of the Galaxy Vol. 3":"Guardians of the Galaxy","The Guardians of the Galaxy Holiday Special":"Guardians of the Galaxy","The Avengers":"Avengers","Avengers: Age of Ultron":"Avengers","Avengers: Infinity War":"Avengers","Avengers: Endgame":"Avengers","Avengers: Doomsday":"Avengers","Shang-Chi and the Legend of the Ten Rings":"Shang-Chi","Moon Knight":"Moon Knight","Ms. Marvel":"Ms. Marvel","Daredevil: Born Again (S1)":"Daredevil","Secret Invasion":"Nick Fury","Deadpool & Wolverine":"Deadpool","Eternals":"Eternals","Thunderbolts*":"Thunderbolts","The Fantastic Four: First Steps":"Fantastic Four","X-Men ’97":"X-Men","Echo":"Echo","Werewolf by Night":"Werewolf by Night","What If...? (S1)":"What If...? and Zombies","What If...? (S2)":"What If...? and Zombies","What If...? (S3)":"What If...? and Zombies","Marvel Zombies":"What If...? and Zombies"};
+function grp(t){return CHAR[t]||"Other"}
+
+// In-universe chronological order (Disney+ / official MCU timeline order)
+var TIMELINE_LIST=[
+  "Eyes of Wakanda",
+  "Captain America: The First Avenger",
+  "Captain Marvel",
+  "Iron Man",
+  "Iron Man 2",
+  "The Incredible Hulk",
+  "Thor",
+  "The Avengers",
+  "Thor: The Dark World",
+  "Iron Man 3",
+  "Captain America: The Winter Soldier",
+  "Guardians of the Galaxy",
+  "Guardians of the Galaxy Vol. 2",
+  "Avengers: Age of Ultron",
+  "Ant-Man",
+  "Captain America: Civil War",
+  "Black Widow",
+  "Black Panther",
+  "Spider-Man: Homecoming",
+  "Doctor Strange",
+  "Thor: Ragnarok",
+  "Ant-Man and the Wasp",
+  "Avengers: Infinity War",
+  "Avengers: Endgame",
+  "Loki (S1)",
+  "Loki (S2)",
+  "What If...? (S1)",
+  "What If...? (S2)",
+  "What If...? (S3)",
+  "WandaVision",
+  "Shang-Chi and the Legend of the Ten Rings",
+  "The Falcon and the Winter Soldier",
+  "Spider-Man: Far From Home",
+  "Eternals",
+  "Spider-Man: No Way Home",
+  "Doctor Strange in the Multiverse of Madness",
+  "Hawkeye",
+  "Moon Knight",
+  "Black Panther: Wakanda Forever",
+  "Echo",
+  "She-Hulk: Attorney at Law",
+  "Ms. Marvel",
+  "Thor: Love and Thunder",
+  "Ironheart",
+  "Werewolf by Night",
+  "The Guardians of the Galaxy Holiday Special",
+  "Ant-Man and the Wasp: Quantumania",
+  "Guardians of the Galaxy Vol. 3",
+  "Secret Invasion",
+  "The Marvels",
+  "Deadpool & Wolverine",
+  "Agatha All Along",
+  "Daredevil: Born Again (S1)",
+  "Captain America: Brave New World",
+  "Thunderbolts*",
+  "The Fantastic Four: First Steps",
+  "X-Men ’97",
+  "Your Friendly Neighborhood Spider-Man",
+  "Marvel Zombies",
+  "Spider-Man: Brand New Day",
+  "Avengers: Doomsday"
+];
+function timelineRank(title){
+  var i=TIMELINE_LIST.indexOf(title);
+  return i>-1?i+1:999;
+}
+
+// Cross-link character IDs to key MCU movies & shows
+var CHAR_APPEARANCES={
+  "iron-man":["Iron Man","Iron Man 2","The Avengers","Iron Man 3","Avengers: Age of Ultron","Captain America: Civil War","Spider-Man: Homecoming","Avengers: Infinity War","Avengers: Endgame"],
+  "captain-america":["Captain America: The First Avenger","The Avengers","Captain America: The Winter Soldier","Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame"],
+  "thor":["Thor","The Avengers","Thor: The Dark World","Avengers: Age of Ultron","Thor: Ragnarok","Avengers: Infinity War","Avengers: Endgame","Thor: Love and Thunder"],
+  "hulk":["The Incredible Hulk","The Avengers","Avengers: Age of Ultron","Thor: Ragnarok","Avengers: Infinity War","Avengers: Endgame","She-Hulk: Attorney at Law","Marvel Zombies"],
+  "black-widow":["Iron Man 2","The Avengers","Captain America: The Winter Soldier","Avengers: Age of Ultron","Captain America: Civil War","Black Widow","Avengers: Infinity War","Avengers: Endgame"],
+  "hawkeye":["Thor","The Avengers","Avengers: Age of Ultron","Captain America: Civil War","Avengers: Endgame","Hawkeye"],
+  "spider-man":["Captain America: Civil War","Spider-Man: Homecoming","Avengers: Infinity War","Avengers: Endgame","Spider-Man: Far From Home","Spider-Man: No Way Home","Your Friendly Neighborhood Spider-Man","Spider-Man: Brand New Day"],
+  "doctor-strange":["Doctor Strange","Thor: Ragnarok","Avengers: Infinity War","Avengers: Endgame","Spider-Man: No Way Home","Doctor Strange in the Multiverse of Madness","What If...? (S1)"],
+  "wanda":["Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame","WandaVision","Doctor Strange in the Multiverse of Madness","Marvel Zombies"],
+  "loki":["Thor","The Avengers","Thor: The Dark World","Thor: Ragnarok","Avengers: Infinity War","Avengers: Endgame","Loki (S1)","Loki (S2)"],
+  "black-panther":["Captain America: Civil War","Black Panther","Avengers: Infinity War","Avengers: Endgame","What If...? (S1)","Black Panther: Wakanda Forever"],
+  "shuri":["Black Panther","Avengers: Infinity War","Avengers: Endgame","Black Panther: Wakanda Forever"],
+  "captain-marvel":["Captain Marvel","Avengers: Endgame","The Marvels"],
+  "ant-man":["Ant-Man","Captain America: Civil War","Ant-Man and the Wasp","Avengers: Endgame","Ant-Man and the Wasp: Quantumania"],
+  "vision":["Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","WandaVision","What If...? (S1)"],
+  "winter-soldier":["Captain America: The First Avenger","Captain America: The Winter Soldier","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame","The Falcon and the Winter Soldier","Thunderbolts*"],
+  "falcon":["Captain America: The Winter Soldier","Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame","The Falcon and the Winter Soldier","Captain America: Brave New World"],
+  "thanos":["The Avengers","Guardians of the Galaxy","Avengers: Infinity War","Avengers: Endgame","What If...? (S1)"],
+  "star-lord":["Guardians of the Galaxy","Guardians of the Galaxy Vol. 2","Avengers: Infinity War","Avengers: Endgame","Thor: Love and Thunder","The Guardians of the Galaxy Holiday Special","Guardians of the Galaxy Vol. 3"],
+  "deadpool":["Deadpool & Wolverine"],
+  "wolverine":["Deadpool & Wolverine"],
+  "daredevil":["Spider-Man: No Way Home","She-Hulk: Attorney at Law","Echo","Daredevil: Born Again (S1)"],
+  "shang-chi":["Shang-Chi and the Legend of the Ten Rings"],
+  "moon-knight":["Moon Knight"],
+  "jane-foster":["Thor","Thor: The Dark World","Avengers: Endgame","Thor: Love and Thunder"],
+  "ironheart":["Black Panther: Wakanda Forever","Ironheart"]
+};
+
+// Expanded MCU Codex Character Database (Live-Action & Comic-Book Variants)
+var DATA=[
+{id:"iron-man",name:"Iron Man",blurb:"Armored Avenger",color:"#a4161a",variants:[
+  {n:"Tony Stark (MCU · Earth-199999)",origin:"Billionaire weapons manufacturer who builds the Mark I armor in captivity in Afghanistan to survive and reinvent himself as a hero.",fate:"Sacrifices himself in Avengers: Endgame by snapping away Thanos and his army using the Infinity Stones.",rel:["Pepper Potts: wife","Morgan Stark: daughter","Peter Parker: protégé","James Rhodes: best friend"],comic:"Tales of Suspense #39 (Mar 1963)"},
+  {n:"Superior Iron Man (Comics · Earth-616)",origin:"During the AXIS inversion event, Tony’s morality is inverted. He moves to San Francisco and releases Extremis 3.0 as a subscription beauty app.",fate:"Becomes a ruthless, narcissistic villain until reality is restored after Secret Wars.",rel:["Pepper Potts: horrified ex-ally","Daredevil: opposed his scheme","Teen Tony AI: his own past conscience"],comic:"Superior Iron Man #1 (Nov 2014)"},
+  {n:"Infamous Iron Man (Comics · Victor von Doom)",origin:"After Tony falls into a coma in Civil War II, a reformed Doctor Doom takes up the Iron Man mantle to atone for his past.",fate:"Fights villains with magic-infused tech before eventually returning to Latveria.",rel:["Tony Stark: inspiration","Ben Grimm: skeptical pursuer","Riri Williams: rival successor"],comic:"Infamous Iron Man #1 (Oct 2016)"},
+  {n:"Ultimate Iron Man (Comics · Earth-1610)",origin:"A younger, brash Tony Stark with neural tissue throughout his body and an inoperable brain tumor, driving him to live recklessly as a founding Ultimates member.",fate:"Helps defend Earth-1610 through Ultimatum and the Kang/Maker crises.",rel:["Thor & Captain America: Ultimates teammates","Natasha Romanoff: former fiancée turned traitor"],comic:"The Ultimates #1 (Mar 2002)"}
+]},
+{id:"captain-america",name:"Captain America",blurb:"First Avenger",color:"#1d3557",variants:[
+  {n:"Steve Rogers (MCU · Earth-199999)",origin:"Frail Brooklyn volunteer transformed by Dr. Erskine’s Super Soldier Serum in WWII. Frozen in Arctic ice for nearly 70 years before leading the Avengers.",fate:"Returns the Infinity Stones through time, stays in the past to live a full life with Peggy Carter, and passes the shield to Sam Wilson.",rel:["Bucky Barnes: lifelong best friend","Peggy Carter: wife","Sam Wilson: successor","Tony Stark: teammate and rival"],comic:"Captain America Comics #1 (Mar 1941)"},
+  {n:"Captain Carter (What If...? / Earth-838)",origin:"Peggy Carter receives the Super Soldier Serum instead of Steve Rogers, wielding a Vibranium Union Jack shield.",fate:"In Earth-838 she joins the Illuminati and falls to the Scarlet Witch; in What If...? she becomes a Multiversal Guardian.",rel:["Steve Rogers: Hydra Stomper pilot","Natasha Romanoff: close ally","The Watcher: multiversal partner"],comic:"Exiles #3 (2018) / What If...? S1E1 (2021)"},
+  {n:"Hydra Supreme (Comics · Secret Empire)",origin:"A Cosmic Cube (Kobik) rewrites Steve Rogers’ history so he was secretly a Hydra sleeper agent from childhood.",fate:"Conquers the United States until the real Steve Rogers is restored to defeat him.",rel:["Red Skull: manipulator","Sam Wilson & Bucky: led the resistance against him"],comic:"Captain America: Steve Rogers #1 (May 2016)"},
+  {n:"Ultimate Captain America (Comics · Earth-1610)",origin:"A grittier, more authoritarian WWII super-soldier who wakes up in the 21st century to lead S.H.I.E.L.D.’s Ultimates.",fate:"Eventually becomes President of the United States during a national crisis and dies fighting Galactus.",rel:["Bucky Barnes: WWII friend","Nick Fury: commander"],comic:"The Ultimates #1 (Mar 2002)"}
+]},
+{id:"thor",name:"Thor",blurb:"God of Thunder",color:"#1f4e8c",variants:[
+  {n:"Thor Odinson (MCU · Earth-199999)",origin:"Prince of Asgard banished to Earth by Odin to learn humility, proving himself worthy of Mjolnir and becoming a founding Avenger.",fate:"Survives Infinity War and Endgame, journeys with the Guardians, and adopts Gorr’s daughter Love in Thor: Love and Thunder.",rel:["Loki: adoptive brother","Odin & Frigga: parents","Jane Foster: former love","Valkyrie: King of New Asgard"],comic:"Journey into Mystery #83 (Aug 1962)"},
+  {n:"Rune King Thor (Comics · Earth-616)",origin:"To break the endless cycle of Ragnarok, Thor sacrifices both eyes at the Well of Mimir and hangs from Yggdrasil, mastering runic magic beyond Odin.",fate:"Destroys the Loom of Fate and defeats Those Who Sit Above in Shadow before entering the Odinsleep.",rel:["Odin: power inherited","Loki: defeated","Mangog: erased from existence"],comic:"Thor (vol. 2) #84 (Nov 2004)"},
+  {n:"Old King Thor (Comics · Earth-14412)",origin:"A far-future, one-eyed All-Father Thor who rules a barren Asgard at the end of time with the Destroyer’s arm.",fate:"Teams up with his younger selves to defeat Gorr the God Butcher and later battles Phoenix-powered Wolverine and Doom.",rel:["Young Thor & Avenger Thor: past selves","Girls of Thunder: granddaughters"],comic:"Thor: God of Thunder #1 (Nov 2012)"},
+  {n:"Herald of Thunder / Cosmic King Thor (Comics)",origin:"As King of Asgard, Thor willingly accepts the Power Cosmic from Galactus to stop the Black Winter from devouring the universe.",fate:"Kills Galactus when betrayed and uses his corpse as a bomb to destroy the Black Winter.",rel:["Galactus: uneasy master turned foe","Beta Ray Bill: alienated ally"],comic:"Thor (vol. 6) #1 (Jan 2020)"}
+]},
+{id:"hulk",name:"Hulk",blurb:"Gamma-powered Avenger",color:"#2d6a4f",variants:[
+  {n:"Savage / Professor Hulk (MCU · Earth-199999)",origin:"Genius physicist Bruce Banner is exposed to gamma radiation, transforming into the Hulk. During the Blip, he merges Banner’s mind with Hulk’s body.",fate:"Snaps back half the universe in Endgame, mentors She-Hulk, and introduces his Sakaarian son Skaar.",rel:["Natasha Romanoff: close bond","Thor: Sakaar teammate","Jennifer Walters: cousin","Skaar: son"],comic:"The Incredible Hulk #1 (May 1962)"},
+  {n:"World Breaker Hulk (Comics · Earth-616)",origin:"Exiled to Sakaar by the Illuminati, Hulk rises from gladiator to king—until his ship explodes, killing his pregnant wife Caiera.",fate:"Returns to Earth in World War Hulk, nearly shattering the East Coast with his footsteps.",rel:["Caiera the Oldstrong: wife","Korg & Miek: Warbound allies","The Illuminati: targets of vengeance"],comic:"Incredible Hulk (vol. 2) #92 (2006)"},
+  {n:"Maestro (Comics · Earth-9200)",origin:"A future Bruce Banner who absorbs massive nuclear radiation after World War III, combining Banner’s intellect with Hulk’s strength—and turning into a ruthless tyrant.",fate:"Rules Dystopia until a time-displaced Hulk kills him using the original gamma bomb.",rel:["Rick Jones: old friend turned rebel","Hulk (616): his younger foe"],comic:"Hulk: Future Imperfect #1 (Dec 1992)"},
+  {n:"Immortal / Devil Hulk (Comics · Earth-616)",origin:"A nocturnal, calculating, nearly unkillable persona tied to the mystical Green Door and the One Below All.",fate:"Uncovers the cosmic horror nature of gamma radiation and reconciles Banner’s fractured alters.",rel:["Betty Ross (Red Harpy): wife","Doc Samson: ally","The One Below All: cosmic source"],comic:"Immortal Hulk #1 (June 2018)"},
+  {n:"Infinity Hulk (MCU Animation · Marvel Zombies)",origin:"In Marvel Zombies, Bruce Banner absorbs the raw energy of the Infinity Stones to keep it from unraveling reality.",fate:"Wanda Maximoff, Queen of the Dead, siphons his Infinity energy into herself.",rel:["Wanda Maximoff: killer in this timeline","Bruce Banner: human core"],comic:"No comic debut; Marvel Zombies (2025)"}
+]},
+{id:"spider-man",name:"Spider-Man",blurb:"Friendly Neighborhood hero",color:"#c1121f",variants:[
+  {n:"Peter Parker (MCU · Earth-199999)",origin:"Queens high-schooler bitten by a radioactive spider and recruited by Tony Stark during the Avengers’ Civil War.",fate:"After Doctor Strange’s spell in No Way Home, the entire world forgets Peter Parker exists. He starts fresh alone in a handmade suit.",rel:["Aunt May: guardian (deceased)","MJ & Ned: best friends","Tony Stark: mentor"],comic:"Amazing Fantasy #15 (Aug 1962)"},
+  {n:"Peter-2 (Live-Action · Tobey Maguire)",origin:"Bitten by a genetically engineered spider on a school trip; develops organic webbing and learns 'with great power comes great responsibility' after Uncle Ben’s death.",fate:"Crosses into the MCU in No Way Home, cures Norman Osborn, and returns home still happily with MJ.",rel:["Mary Jane Watson: partner","Harry Osborn: late best friend","Peter-1 & Peter-3: multiversal brothers"],comic:"Spider-Man (2002 film)"},
+  {n:"Peter-3 (Live-Action · Andrew Garfield)",origin:"Bitten by an Oscorp spider while investigating his father’s research; suffers the devastating loss of Gwen Stacy.",fate:"Finds redemption in No Way Home by catching MCU MJ when she falls.",rel:["Gwen Stacy: lost love","Aunt May & Uncle Ben: guardians"],comic:"The Amazing Spider-Man (2012 film)"},
+  {n:"Symbiote Spider-Man (Comics · Earth-616)",origin:"During Secret Wars on Battleworld, Peter bonds with an alien black costume that amplifies his strength and aggression.",fate:"Uses church bells to shed the symbiote, which later bonds with Eddie Brock to become Venom.",rel:["Eddie Brock / Venom: successor host","Mary Jane Watson: love"],comic:"Amazing Spider-Man #252 (May 1984)"},
+  {n:"Superior Spider-Man (Comics · Otto Octavius)",origin:"A dying Doctor Octopus swaps minds with Peter Parker and vows to prove he can be a smarter, more efficient Spider-Man.",fate:"Realizes Peter is the true hero and willingly surrenders the body back to save Anna Maria.",rel:["Anna Maria Marconi: love","Peter Parker: ghost in his mind"],comic:"Amazing Spider-Man #700 (Dec 2012)"}
+]},
+{id:"doctor-strange",name:"Doctor Strange",blurb:"Sorcerer Supreme",color:"#b5651d",variants:[
+  {n:"Stephen Strange (MCU · Earth-199999)",origin:"Arrogant neurosurgeon whose hands are shattered in a car crash. Trains at Kamar-Taj under the Ancient One and masters the Mystic Arts.",fate:"Survives the Blip, stops the Scarlet Witch’s multiversal rampage, develops a third eye, and departs with Clea to fix an incursion.",rel:["Wong: Sorcerer Supreme & friend","Christine Palmer: former love","Clea: Dark Dimension ally"],comic:"Strange Tales #110 (July 1963)"},
+  {n:"Strange Supreme (What If...?)",origin:"Loses Christine Palmer instead of his hands; spends centuries absorbing mystical beasts to break an Absolute Point in time.",fate:"Destroys his own universe, guards the Guardians of the Multiverse, and later sacrifices himself to recreate a universe where Christine lives.",rel:["Christine Palmer: lost love","The Watcher: rival turned ally","Captain Carter: friend"],comic:"No comic debut; What If...? S1E4 (2021)"},
+  {n:"Defender / Sinister Strange (MCU Multiverse)",origin:"Multiversal variants encountered in Multiverse of Madness—Defender Strange tries to take America Chavez’s power, while Sinister Strange is corrupted by the Darkhold.",fate:"Defender Strange dies early (later dreamwalked as a corpse); Sinister Strange is defeated in a musical note duel.",rel:["America Chavez: target/ally","Earth-616 Strange: counterpart"],comic:"Doctor Strange in the Multiverse of Madness (2022)"},
+  {n:"Classic Sorcerer Supreme (Comics · Earth-616)",origin:"Longtime defender of Earth against Dormammu, Nightmare, and Shuma-Gorath, and co-founder of the Defenders and Illuminati.",fate:"Briefly dies in Death of Doctor Strange before returning alongside his wife Clea.",rel:["Clea: wife","Wong: longtime confidant","Bats: ghost hound"],comic:"Strange Tales #110 (July 1963)"}
+]},
+{id:"wanda",name:"Wanda Maximoff",blurb:"Scarlet Witch",color:"#9d0208",variants:[
+  {n:"Scarlet Witch (MCU · Earth-199999)",origin:"Sokovian orphan whose innate chaos magic is unlocked by Hydra’s Mind Stone experiments.",fate:"After creating the Westview Hex and falling under the Darkhold’s corruption, she destroys Mount Wundagore on top of herself to erase every Darkhold across the multiverse.",rel:["Vision: love","Pietro: twin brother","Billy & Tommy: sons","Agatha Harkness: rival"],comic:"X-Men #4 (Mar 1964)"},
+  {n:"House of M Wanda (Comics · Earth-616)",origin:"Overwhelmed by grief and unstable reality-warping powers, Wanda reshapes the entire world into a mutant-ruled utopia.",fate:"Utters three words—'No more mutants'—depowering over 90% of mutantkind worldwide.",rel:["Magneto: father figure","Quicksilver: twin","The Avengers & X-Men: tried to stop her"],comic:"House of M #1 (June 2005)"},
+  {n:"Earth-838 Wanda (MCU Multiverse)",origin:"A peaceful suburban variant of Wanda living happily with her twin sons Billy and Tommy.",fate:"Briefly dreamwalked by 616-Wanda, then comforts her broken counterpart before returning to her children.",rel:["Billy & Tommy: sons","Earth-616 Wanda: multiversal counterpart"],comic:"Multiverse of Madness (2022)"}
+]},
+{id:"loki",name:"Loki",blurb:"God of Mischief & Stories",color:"#1f6b3a",variants:[
+  {n:"Loki Laufeyson (MCU · Sacred Timeline)",origin:"Born a Frost Giant of Jotunheim, adopted by Odin and raised in Asgard alongside Thor.",fate:"Reconciles with Thor during Ragnarok and is killed by Thanos at the start of Avengers: Infinity War.",rel:["Thor: adoptive brother","Odin & Frigga: adoptive parents"],comic:"Journey into Mystery #85 (Oct 1962)"},
+  {n:"God of Stories Loki (MCU · TVA Variant)",origin:"The 2012 Avengers Loki who escapes with the Tesseract, gets arrested by the TVA, and learns to time-slip across centuries.",fate:"Destroys the Temporal Loom and weaves the dying multiverse branches into a living Yggdrasil tree, sitting alone at the End of Time to keep them alive.",rel:["Mobius: best friend","Sylvie: variant & love","Ouroboros: TVA ally"],comic:"Loki (2021–2023 series)"},
+  {n:"Sylvie Laufeydottir (MCU · Variant)",origin:"A female Loki variant pruned as a child who spent her life hiding in apocalypses to bring down the TVA.",fate:"Kills He Who Remains, unleashing the multiverse, and chooses a quiet life on a branched timeline.",rel:["TVA Loki: ally & love","He Who Remains: nemesis"],comic:"Inspired by Sylvie Lushton (Dark Reign: Young Avengers #1, 2009)"},
+  {n:"God of Stories Loki (Comics · Earth-616)",origin:"After dying in Siege and being reborn as Kid Loki and Ikol, Loki rewrites his own destiny from God of Lies to God of Stories.",fate:"Saves Asgardian legends during Secret Wars and operates as a morally grey cosmic wildcard.",rel:["Verity Willis: human best friend","Thor: brother"],comic:"Loki: Agent of Asgard #13 (Apr 2015)"}
+]},
+{id:"black-widow",name:"Black Widow",blurb:"Super-spy Avenger",color:"#2b2b2b",variants:[
+  {n:"Natasha Romanoff (MCU · Earth-199999)",origin:"Trained from childhood in the Soviet Red Room before Clint Barton recruits her into S.H.I.E.L.D. and the Avengers.",fate:"Sacrifices herself on Vormir in Avengers: Endgame so Hawkeye can retrieve the Soul Stone.",rel:["Clint Barton: best friend","Yelena Belova: adoptive sister","Steve Rogers: close ally"],comic:"Tales of Suspense #52 (Apr 1964)"},
+  {n:"Yelena Belova (MCU · Earth-199999)",origin:"Natasha’s adoptive sister raised in the Red Room; freed from mind control in Black Widow.",fate:"Becomes a covert operative for Valentina Allegra de Fontaine and joins the Thunderbolts.",rel:["Natasha Romanoff: sister","Alexei Shostakov: father figure","Kate Bishop: frenemy"],comic:"Inhumans #5 (Mar 1999)"},
+  {n:"Post-Apocalyptic Natasha (What If...?)",origin:"The last surviving Avenger on an Earth decimated by Infinity Ultron.",fate:"Helps defeat Ultron with Arnim Zola’s virus and is relocated by the Watcher to a universe that lost its own Natasha.",rel:["Clint Barton: fallen partner","The Watcher: savior"],comic:"What If...? S1E8 (2021)"}
+]},
+{id:"hawkeye",name:"Hawkeye",blurb:"Master archer",color:"#5a189a",variants:[
+  {n:"Clint Barton (MCU · Earth-199999)",origin:"S.H.I.E.L.D.’s premier marksman and founding Avenger who balances heroics with a quiet family life.",fate:"Survives the Blip (after a dark stint as Ronin), mentors Kate Bishop, and retires with his family.",rel:["Laura Barton: wife","Natasha Romanoff: best friend","Kate Bishop: protégé"],comic:"Tales of Suspense #57 (Sept 1964)"},
+  {n:"Kate Bishop (MCU & Comics)",origin:"Skilled young archer inspired by Clint Barton during the Battle of New York.",fate:"Defeats the Tracksuit Mafia and Kingpin alongside Clint, earning the Hawkeye mantle.",rel:["Clint Barton: mentor","Yelena Belova: rival/friend","Lucky the Pizza Dog: pet"],comic:"Young Avengers #1 (Apr 2005)"},
+  {n:"Old Man Hawkeye (Comics · Wastelands)",origin:"An aging, rapidly going-blind Clint Barton in the post-villain-takeover Wastelands.",fate:"Hunts down the surviving Thunderbolts who betrayed him before joining Old Man Logan.",rel:["Logan: old ally","Kate Bishop: mayor of a survivor town"],comic:"Wolverine (vol. 3) #66 (2008)"}
+]},
+{id:"black-panther",name:"Black Panther",blurb:"King of Wakanda",color:"#3a0ca3",variants:[
+  {n:"T’Challa (MCU · Earth-199999)",origin:"Prince and later King of Wakanda who opens his advanced nation to the world after confronting Killmonger.",fate:"Restored after the Blip, later passes away from an undisclosed illness prior to Wakanda Forever.",rel:["Shuri: sister","Nakia: love","Toussaint: son","Okoye: general"],comic:"Fantastic Four #52 (July 1966)"},
+  {n:"Star-Lord T’Challa (What If...?)",origin:"Abducted by Yondu’s Ravagers instead of Peter Quill, T’Challa transforms the Ravagers into galactic Robin Hoods.",fate:"Even talks Thanos out of genocide and joins the Guardians of the Multiverse.",rel:["Yondu: father figure","Nebula & Thanos: Ravager crewmates"],comic:"What If...? S1E2 (2021)"},
+  {n:"King of the Dead T’Challa (Comics · Earth-616)",origin:"Granted the strength and knowledge of every past Black Panther by the panther goddess Bast.",fate:"Defends Wakanda, leads the Intergalactic Empire of Wakanda, and wields an Infinity Gauntlet against God Emperor Doom.",rel:["Storm: ex-wife","Shuri: sister","Namor: bitter rival"],comic:"Fantastic Four #608 (July 2012)"}
+]},
+{id:"shuri",name:"Shuri",blurb:"Black Panther & Lead Scientist",color:"#5b21b6",variants:[
+  {n:"Shuri (MCU · Earth-199999)",origin:"Wakanda’s chief scientist and T’Challa’s younger sister.",fate:"Recreates the Heart-Shaped Herb, takes up the Black Panther mantle to defend Wakanda from Namor, and chooses mercy over vengeance.",rel:["T’Challa: brother","Queen Ramonda: mother","Riri Williams: ally"],comic:"Black Panther (vol. 4) #2 (May 2005)"},
+  {n:"Aja-Adanna Shuri (Comics · Earth-616)",origin:"Trained in the Djalia (plane of Wakandan collective memory) after dying in battle against Thanos’ Black Order.",fate:"Resurrected with mystical bird-transformation and stone-skin powers as the spiritual Griot of Wakanda.",rel:["T’Challa: brother","Ramonda: mother"],comic:"Black Panther (vol. 6) #8 (Nov 2016)"}
+]},
+{id:"captain-marvel",name:"Captain Marvel",blurb:"Cosmic powerhouse",color:"#0b4f9e",variants:[
+  {n:"Carol Danvers (MCU · Earth-199999)",origin:"U.S. Air Force pilot imbued with cosmic energy when a Tesseract-powered light-speed engine explodes.",fate:"Protects worlds across the galaxy, helps defeat Thanos, and teams with Monica Rambeau and Kamala Khan in The Marvels.",rel:["Maria Rambeau: best friend","Monica Rambeau: niece figure","Kamala Khan: superfan & teammate"],comic:"Marvel Super-Heroes #13 (Mar 1968)"},
+  {n:"Binary (Comics · Earth-616)",origin:"After Rogue steals her powers and memories, alien Brood experiments unlock Carol’s ability to tap into the energy of a white hole.",fate:"Commands stellar heat, gravity, and light-speed flight alongside the Starjammers before returning to Earth.",rel:["The Starjammers: cosmic allies","X-Men: longtime allies"],comic:"Uncanny X-Men #164 (Dec 1982)"},
+  {n:"Maria Rambeau (Earth-838 Illuminati)",origin:"In Earth-838, Maria Rambeau was the pilot who absorbed the Tesseract’s power instead of Carol.",fate:"Serves on the Illuminati and dies battling the Scarlet Witch.",rel:["Earth-838 Illuminati: teammates"],comic:"Multiverse of Madness (2022)"}
+]},
+{id:"ant-man",name:"Ant-Man",blurb:"Size-shifting hero",color:"#8d0801",variants:[
+  {n:"Scott Lang (MCU · Earth-199999)",origin:"Good-hearted ex-con electrical engineer recruited by Hank Pym to wear the Ant-Man suit.",fate:"Escapes the Quantum Realm to spark the Time Heist in Endgame, then survives a showdown with Kang the Conqueror in Quantumania.",rel:["Cassie Lang: daughter","Hope van Dyne: partner","Hank Pym: mentor"],comic:"Marvel Premiere #47 (Apr 1979)"},
+  {n:"Hank Pym (Comics · Earth-616)",origin:"Brilliant biochemist who discovers Pym Particles, co-founds the Avengers, and later creates Ultron.",fate:"Operates as Ant-Man, Giant-Man, Goliath, and Yellowjacket before tragically fusing with Ultron for years.",rel:["Janet van Dyne: ex-wife & Wasp","Ultron: robotic creation"],comic:"Tales to Astonish #27 (Jan 1962)"}
+]},
+{id:"vision",name:"Vision",blurb:"Synthetic Avenger",color:"#b45309",variants:[
+  {n:"Vision (MCU · Earth-199999)",origin:"Vibranium synthezoid built by Ultron, J.A.R.V.I.S., and Tony Stark, powered by the Mind Stone.",fate:"Killed by Thanos in Infinity War; briefly recreated through Wanda’s chaos magic inside the Westview Hex.",rel:["Wanda Maximoff: love","Tony Stark & Bruce Banner: creators"],comic:"The Avengers #57 (Oct 1968)"},
+  {n:"White Vision (MCU & Comics)",origin:"Reassembled by S.W.O.R.D. from Vision’s original body without emotions or memories.",fate:"Has his memories restored by Hex Vision in WandaVision and flies off to discover his identity.",rel:["Hex Vision: restored his mind","Wanda Maximoff: former love"],comic:"West Coast Avengers #45 (June 1989)"},
+  {n:"Infinity Ultron (What If...?)",origin:"An alternate universe where Ultron successfully uploads his mind into Vision’s vibranium body and claims all six Infinity Stones.",fate:"Breaks into the Watcher’s nexus and nearly destroys the multiverse before being trapped in a pocket dimension.",rel:["The Watcher: rival","Arnim Zola: virus that stops him"],comic:"What If...? S1E8 (2021)"}
+]},
+{id:"winter-soldier",name:"Winter Soldier",blurb:"Bucky Barnes",color:"#475569",variants:[
+  {n:"Bucky Barnes (MCU · Earth-199999)",origin:"Steve Rogers’ WWII best friend, captured by Hydra and brainwashed into a cybernetic assassin for decades.",fate:"Deprogrammed in Wakanda, fights Thanos, makes amends in The Falcon and the Winter Soldier, and joins the Thunderbolts.",rel:["Steve Rogers: best friend","Sam Wilson: partner","Ayo: Wakandan ally"],comic:"Captain America Comics #1 (1941) / Vol. 5 #1 (2005)"},
+  {n:"Captain America Bucky (Comics · Earth-616)",origin:"Following Steve Rogers’ apparent death after Civil War, Bucky takes up the Captain America shield (alongside a pistol).",fate:"Defends the mantle during Secret Invasion and Siege before returning the shield to Steve.",rel:["Natasha Romanoff: partner & love","Steve Rogers: mentor"],comic:"Captain America (vol. 5) #34 (Jan 2008)"}
+]},
+{id:"falcon",name:"Falcon",blurb:"Sam Wilson · Captain America",color:"#6b705c",variants:[
+  {n:"Sam Wilson (MCU · Earth-199999)",origin:"Pararescue veteran and counselor who joins Steve Rogers using the EXO-7 Falcon wingsuit.",fate:"Accepts Steve’s Vibranium shield and steps up as the new Captain America in Brave New World.",rel:["Steve Rogers: mentor","Bucky Barnes: partner","Joaquin Torres: new Falcon","Isaiah Bradley: elder ally"],comic:"Captain America #117 (Sept 1969)"},
+  {n:"All-New Captain America (Comics · Earth-616)",origin:"When Steve Rogers loses the Super Soldier Serum and ages rapidly, he hand-picks Sam to become Captain America.",fate:"Leads the Avengers with his winged vibranium shield and telepathic bond with his falcon Redwing.",rel:["Redwing: avian partner","Steve Rogers: best friend"],comic:"Captain America (vol. 7) #25 (Oct 2014)"}
+]},
+{id:"thanos",name:"Thanos",blurb:"The Mad Titan",color:"#6b21a8",variants:[
+  {n:"Thanos (MCU · Earth-199999)",origin:"Survivor of Titan obsessed with wiping out half of all life to prevent universal overpopulation.",fate:"Succeeds in Infinity War, is beheaded by Thor in Endgame, and his 2014 time-traveling variant is dusted by Iron Man.",rel:["Gamora & Nebula: adopted daughters","Black Order: generals"],comic:"Iron Man #55 (Feb 1973)"},
+  {n:"Infinity Gauntlet Thanos (Comics · Earth-616)",origin:"A Deviant-syndrome Eternal who worships the cosmic entity Mistress Death and collects the six Infinity Gems to win her affection.",fate:"Snaps away half the universe before Nebula steals the Gauntlet; later retires to farm.",rel:["Mistress Death: obsession","Adam Warlock: cosmic foil"],comic:"The Infinity Gauntlet #1 (July 1991)"},
+  {n:"King Thanos (Comics · Future Timeline)",origin:"An aged future Thanos who kills every hero, Celestials, and Galactus—keeping Cosmic Ghost Rider and Hulk as pets.",fate:"Summons his younger self to finally grant him death, only for young Thanos to reject that lonely future.",rel:["Cosmic Ghost Rider: herald","Silver Surfer (Fallen One): last foe"],comic:"Thanos (vol. 2) #13 (Nov 2017)"}
+]},
+{id:"star-lord",name:"Star-Lord",blurb:"Guardians leader",color:"#d97706",variants:[
+  {n:"Peter Quill (MCU · Earth-199999)",origin:"Half-Celestial Earth boy abducted by Yondu’s Ravagers in 1988, raised as a space outlaw.",fate:"Leads the Guardians through three adventures and Infinity War/Endgame, then passes leadership to Rocket and returns to Earth to reunite with his grandfather.",rel:["Gamora: love","Rocket, Groot, Drax, Mantis: family","Yondu: true father"],comic:"Marvel Preview #4 (Jan 1976)"},
+  {n:"Master of the Sun (Comics · Earth-616)",origin:"After surviving a black hole and living 144 years in the mystical realm of Morinus, Peter unlocks the cosmic power of his Element Gun directly.",fate:"Defeats the Olympian Gods and leads the Guardians with elemental powers.",rel:["Gamora & Nova: allies","Kitty Pryde: former fiancée"],comic:"Guardians of the Galaxy (vol. 6) #9 (Dec 2020)"}
+]},
+{id:"deadpool",name:"Deadpool",blurb:"Merc with a Mouth",color:"#991b1b",variants:[
+  {n:"Wade Wilson (Live-Action · Earth-10005)",origin:"Former Special Forces mercenary diagnosed with terminal cancer; Ajax’s mutant torture activates his healing factor while scarring his skin.",fate:"Teams up with a Wolverine variant in Deadpool & Wolverine to save his universe from the TVA’s Time Ripper.",rel:["Vanessa: love","Wolverine: reluctant bestie","Colossus & Negasonic: X-Men allies"],comic:"The New Mutants #98 (Feb 1991)"},
+  {n:"Dreadpool (Comics · Earth-12101)",origin:"An unhinged variant whose voices convince him to liberate every Marvel character from their comic writers by killing them all.",fate:"Slaughters his entire Marvel Universe and classic literature before being stopped by Earth-616 Deadpool.",rel:["Deadpool Corps: targets"],comic:"Deadpool Kills the Marvel Universe #1 (Aug 2012)"},
+  {n:"Lady Deadpool (Comics & MCU · Earth-3010)",origin:"Wanda Wilson, a rebellious female Deadpool variant fighting a fascist U.S. government.",fate:"Joins the Deadpool Corps in comics and leads the Corps in Deadpool & Wolverine.",rel:["Deadpool Corps: squadmates"],comic:"Deadpool: Merc with a Mouth #7 (Jan 2010)"}
+]},
+{id:"wolverine",name:"Wolverine",blurb:"Adamantium-clawed mutant",color:"#ca8a04",variants:[
+  {n:"Logan (Live-Action · Fox Original / Earth-10005)",origin:"Mutant with bone claws, healing factor, and an adamantium-bonded skeleton from Weapon X.",fate:"Dies peacefully in Logan (2017) saving his clone daughter Laura—serving as Earth-10005’s Anchor Being.",rel:["Charles Xavier: mentor","Laura (X-23): daughter","Jean Grey: lost love"],comic:"The Incredible Hulk #180–181 (Oct 1974)"},
+  {n:"The Worst Wolverine (MCU · Deadpool & Wolverine)",origin:"A yellow-suited variant who failed his world’s X-Men when humans massacred them while he was drinking.",fate:"Finds redemption alongside Deadpool, saves Earth-10005, and stays to start a new life with Laura and Wade.",rel:["Deadpool: partner","Laura (X-23): ally"],comic:"Deadpool & Wolverine (2024 film)"},
+  {n:"Old Man Logan (Comics · Earth-807128)",origin:"Tricked by Mysterio into slaughtering the X-Men, an aged Logan vows never to pop his claws again in a villain-ruled America.",fate:"Eventually crosses into Earth-616 before returning to his timeline to die protecting his world.",rel:["Hawkeye: road-trip partner","Bruce Banner Jr.: adopted baby"],comic:"Wolverine (vol. 3) #66 (June 2008)"}
+]},
+{id:"daredevil",name:"Daredevil",blurb:"Man Without Fear",color:"#9b1c1c",variants:[
+  {n:"Matt Murdock (MCU · Earth-199999)",origin:"Blinded as a boy by radioactive chemicals that heighten his remaining senses into radar. Defense lawyer by day, Hell’s Kitchen vigilante by night.",fate:"Battles Wilson Fisk across Daredevil, appears in No Way Home and She-Hulk, and returns in Daredevil: Born Again.",rel:["Foggy Nelson: best friend","Karen Page: ally","Wilson Fisk: arch-nemesis","Elektra: complicated love"],comic:"Daredevil #1 (Apr 1964)"},
+  {n:"King Daredevil (Comics · Earth-616)",origin:"During Chip Zdarsky’s run, Matt and Elektra lead the Fist—an ancient ninja order—to destroy the Hand.",fate:"Journeys into Hell to save his friends’ souls before being reborn as a priest.",rel:["Elektra (Daredevil): wife & partner","Stick: late mentor"],comic:"Daredevil (vol. 7) #1 (July 2022)"}
+]},
+{id:"shang-chi",name:"Shang-Chi",blurb:"Master of the Ten Rings",color:"#b8860b",variants:[
+  {n:"Xu Shang-Chi (MCU · Earth-199999)",origin:"Son of the immortal warlord Wenwu who flees to San Francisco before being pulled back to defend the mystical village of Ta Lo.",fate:"Inherits the mystical Ten Rings after defeating the Dweller-in-Darkness and is welcomed into the Avengers’ orbit by Wong.",rel:["Katy: best friend","Xialing: sister","Wenwu: late father","Wong: contact"],comic:"Special Marvel Edition #15 (Dec 1973)"},
+  {n:"Master of Kung Fu (Comics · Earth-616)",origin:"Raised by his crime-lord father Zheng Zu to be a living weapon, Shang-Chi rebels and becomes the Marvel Universe’s greatest martial artist.",fate:"Serves with MI6, Heroes for Hire, and the Avengers, later taking over the Five Weapons Society to reform it.",rel:["Sister Hammer: rival sibling","Iron Fist: sparring partner"],comic:"Special Marvel Edition #15 (Dec 1973)"}
+]},
+{id:"moon-knight",name:"Moon Knight",blurb:"Fist of Khonshu",color:"#52525b",variants:[
+  {n:"Marc Spector / Steven Grant (MCU · Earth-199999)",origin:"Mercenary with dissociative identity disorder resurrected by the Egyptian moon god Khonshu to serve as his avatar.",fate:"Defeats Arthur Harrow and Ammit; Marc and Steven believe they are free of Khonshu, unaware a third alter—Jake Lockley—still serves him.",rel:["Layla El-Faouly: wife (Scarlet Scarab)","Khonshu: patron god","Jake Lockley: hidden alter"],comic:"Werewolf by Night #32 (Aug 1975)"},
+  {n:"Mr. Knight / Midnight Mission (Comics · Earth-616)",origin:"Wearing a sharp white three-piece suit, Moon Knight opens the Midnight Mission to protect travelers of the night.",fate:"Sacrifices himself to stop the Black Spectre before Khonshu returns him to life.",rel:["Tigra: partner","Hunter’s Moon: fellow Fist","Reese: vampire receptionist"],comic:"Moon Knight (vol. 7) #1 (Mar 2014)"}
+]},
+{id:"jane-foster",name:"Jane Foster",blurb:"Mighty Thor",color:"#2563eb",variants:[
+  {n:"Mighty Thor (MCU · Earth-199999)",origin:"Renowned astrophysicist battling stage-four cancer who is called by the shattered pieces of Mjolnir in New Asgard.",fate:"Helps Thor defeat Gorr the God Butcher, dies peacefully in Thor’s arms, and is welcomed into Valhalla by Heimdall.",rel:["Thor: former partner","Valkyrie: friend","Heimdall: Valhalla greeter"],comic:"Journey into Mystery #84 (Sept 1962) / Thor (vol. 4) #1 (2014)"},
+  {n:"Valkyrie Jane Foster (Comics · Earth-616)",origin:"After surviving cancer and relinquishing Mjolnir during War of the Realms, Jane takes up the all-weapon Undrjarn as the new Valkyrie.",fate:"Guides fallen souls to the afterlife while serving as a mortal doctor.",rel:["Brunnhilde: predecessor","Thor: longtime ally"],comic:"Valkyrie: Jane Foster #1 (July 2019)"}
+]},
+{id:"ironheart",name:"Ironheart",blurb:"Riri Williams",color:"#7b2d8e",variants:[
+  {n:"Riri Williams (MCU · Earth-199999)",origin:"MIT engineering prodigy from Chicago who builds a Vibranium detector and her own Iron Man-inspired armor.",fate:"Fights alongside Shuri in Wakanda Forever before returning to Chicago in the Ironheart series.",rel:["Shuri: ally","Natalie: best friend","Parker Robbins (The Hood): antagonist"],comic:"Invincible Iron Man (vol. 3) #7 (Nov 2016)"},
+  {n:"Champions Ironheart (Comics · Earth-616)",origin:"Reverse-engineers an Iron Man suit at MIT at age 15; mentored by an AI duplicate of Tony Stark.",fate:"Becomes a core member of the Champions alongside Ms. Marvel and Miles Morales.",rel:["Tony Stark AI: mentor","Kamala Khan & Miles Morales: teammates"],comic:"Invincible Iron Man (vol. 4) #1 (Nov 2016)"}
+]}
+];
+
+// Home page
+function welcome(){
+  setAccent(null);
+  var now=new Date(),today=todayStr();
+  var out=WORKS.filter(function(w){return w[3]<=today}),up=WORKS.filter(function(w){return w[3]>today}).sort(function(a,b){return a[3]<b[3]?-1:1});
+  var mv=out.filter(function(w){return w[1]==="m"}),sh=out.filter(function(w){return w[1]==="s"});
+  var hm=sumM(mv)/60,hs=sumM(sh)/60;
+  var h='<div class="hero"><h1>MCU <span>CODEX</span></h1><p class="sub">Every hero, every variant, and the whole universe by the numbers.</p></div>';
+  var sn=loadW(),wm=mv.filter(function(w){return sn.indexOf(w[0])>-1}),ws=sh.filter(function(w){return sn.indexOf(w[0])>-1});
+  var hw=(sumM(wm)+sumM(ws))/60,ht=hm+hs,pc=out.length?Math.round(100*(wm.length+ws.length)/out.length):0;
+  h+='<div class="stats"><div class="stat"><b data-to="'+(mv.length-wm.length)+'" data-d="0">0</b><span>Movies to watch<br>of '+mv.length+' total</span></div><div class="stat"><b data-to="'+(sh.length-ws.length)+'" data-d="0">0</b><span>Shows to watch<br>of '+sh.length+' total</span></div><div class="stat"><b data-to="'+(ht-hw)+'" data-d="1">0</b><span>Hours to watch<br>of '+ht.toFixed(1)+' h total</span></div></div>';
+  h+='<div class="bar"><i style="width:'+pc+'%"></i></div><p class="sub" style="text-align:center;margin-top:10px">'+(wm.length+ws.length?'Watched so far: '+wm.length+' movies · '+ws.length+' shows · '+hw.toFixed(1)+' h ('+pc+'%)':'Nothing marked yet. Tick titles in Mark yours to track your progress.')+'</p><p class="note" style="text-align:center;margin-top:4px">Out so far: '+mv.length+' movies and '+sh.length+' shows ('+ht.toFixed(1)+' h). Totals update automatically with release dates.</p>';
+  if(up.length){
+    var d=Math.ceil((new Date(up[0][3]+"T00:00:00")-now)/864e5);
+    h+='<p style="text-align:center;margin-top:18px"><span class="tag">Next up</span><br><b>'+esc(up[0][0])+'</b> · '+(d<=0?"today":"in "+d+" day"+(d>1?"s":""))+'</p>';
+  }
+  h+='<div class="btns"><a class="btn" href="#browse">Browse characters</a><a class="btn alt" href="#mark">Mark yours</a></div>';
+  h+='<details><summary>See every movie and show counted ('+WORKS.length+')</summary><div class="tw"><table><tr><th>Title</th><th>Type</th><th>Runtime</th><th>Release</th></tr>'+WORKS.map(function(w){return '<tr><td>'+esc(w[0])+'</td><td>'+(w[1]==="m"?"Movie":"Show")+'</td><td>'+(w[1]==="s"?"~":"")+(w[2]/60).toFixed(1)+' h</td><td>'+w[3]+(w[3]>today?" (upcoming)":"")+'</td></tr>'}).join("")+'</table></div></details>';
+  h+='<p class="note">Movie runtimes are standard theatrical lengths. Show runtimes are approximate totals. Edit works.js to update titles and everything recalculates automatically.</p>';
+  app.innerHTML=h;
+  Array.prototype.forEach.call(app.querySelectorAll(".stat b"),function(b){countUp(b,+b.dataset.to,+b.dataset.d)});
+}
+
+// Browse page with dynamic character accent colors and cross-linked MCU watch tracker
+function getCharColor(c){
+  if(c.color)return c.color;
+  if(CI[c.name])return CI[c.name][0];
+  return null;
+}
+
+function browseHome(q){
+  setAccent(null);
+  q=(q||"").toLowerCase();
+  var list=DATA.filter(function(c){
+    return (c.name+" "+c.blurb+" "+c.variants.map(function(v){return v.n}).join(" ")).toLowerCase().indexOf(q)>-1;
+  });
+  var h='<h1>MCU <span>CODEX</span></h1><p class="sub">Every character, every variant. Pick one to explore live-action & comic versions and track their MCU appearances.</p>';
+  h+='<input id="q" placeholder="Search '+DATA.length+' characters or variants (e.g. Rune King, Tobey, Maestro)..." value="'+esc(q)+'">';
+  h+='<div class="grid">'+list.map(function(c){
+    var col=getCharColor(c)||"var(--accent)";
+    return '<a class="card" style="--card-accent:'+col+'" href="#'+c.id+'"><b>'+esc(c.name)+'</b><small>'+esc(c.blurb)+' · '+c.variants.length+' variant'+(c.variants.length>1?"s":"")+'</small></a>';
+  }).join("")+'</div>';
+  if(!list.length)h+='<p class="empty">No matches found.</p>';
+  h+='<p class="note">'+DATA.length+' major characters loaded with live-action and comic-book variants. Edit characters.js to add more.</p>';
+  app.innerHTML=h;
+  var i=document.getElementById("q");
+  i.addEventListener("input",function(){
+    var p=i.selectionStart;
+    browseHome(i.value);
+    var n=document.getElementById("q");
+    n.focus();
+    n.setSelectionRange(p,p);
+  });
+}
+
+function detail(c){
+  setAccent(getCharColor(c));
+  var v=c.variants[vi]||c.variants[0];
+  var h='<a class="back" href="#browse">← All characters</a><h1>'+esc(c.name)+'</h1><p class="sub">'+esc(c.blurb)+'</p>';
+  h+='<div class="tabs">'+c.variants.map(function(x,i){
+    return '<button class="tab'+(i===vi?" on":"")+'" data-i="'+i+'">'+esc(x.n)+'</button>';
+  }).join("")+'</div>';
+  h+='<span class="tag">Variant</span><h2 style="margin:2px 0 0">'+esc(v.n)+'</h2>';
+  h+='<div class="sec"><h3>Origin</h3><p>'+esc(v.origin)+'</p></div>';
+  h+='<div class="sec"><h3>Fate</h3><p>'+esc(v.fate)+'</p></div>';
+  h+='<div class="sec"><h3>Personal relationships</h3><ul>'+v.rel.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul></div>';
+  h+='<div class="sec"><h3>First appearance</h3><p>'+esc(v.comic)+'</p></div>';
+
+  // Cross-linked MCU Movies & Shows watch tracker
+  var titles=(typeof CHAR_APPEARANCES!=="undefined"&&CHAR_APPEARANCES[c.id])?CHAR_APPEARANCES[c.id]:[];
+  if(titles.length&&typeof WORKS!=="undefined"){
+    var today=todayStr();
+    var items=titles.map(function(t){
+      return WORKS.filter(function(w){return w[0]===t})[0];
+    }).filter(function(w){return w&&w[3]<=today});
+    if(items.length){
+      var seen=loadW();
+      var done=items.filter(function(x){return seen.indexOf(x[0])>-1}).length;
+      var pct=Math.round(100*done/items.length);
+      h+='<div class="sec"><h3>MCU Watchlist · '+done+' / '+items.length+' watched ('+pct+'%)</h3>';
+      h+='<div class="bar" style="margin:6px 0 12px"><i style="width:'+pct+'%"></i></div>';
+      h+='<div class="gl">'+items.map(function(x){
+        var on=seen.indexOf(x[0])>-1;
+        return '<label class="row'+(on?" done":"")+'"><input type="checkbox" data-title="'+esc(x[0])+'"'+(on?" checked":"")+'><span>'+esc(x[0])+'</span><small>'+(x[1]==="m"?"Movie":"Show")+' · '+(x[1]==="s"?"~":"")+(x[2]/60).toFixed(1)+' h<br>'+x[3].slice(0,4)+'</small></label>';
+      }).join("")+'</div></div>';
+    }
+  }
+
+  app.innerHTML=h;
+  Array.prototype.forEach.call(app.querySelectorAll(".tab"),function(b){
+    b.onclick=function(){vi=+b.dataset.i;detail(c)};
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('input[type="checkbox"][data-title]'),function(cb){
+    cb.onchange=function(){
+      var seen=loadW(),t=cb.dataset.title,k=seen.indexOf(t);
+      if(cb.checked&&k<0)seen.push(t);
+      if(!cb.checked&&k>-1)seen.splice(k,1);
+      saveW(seen);
+      detail(c);
+    };
+  });
+}
+
+
+// Mark yours page with Phase, Character, Timeline (Chronological), and Release sorting
+var msort="phase";
+var mf="all";
+function markPage(){
+  setAccent(null);
+  var list=WORKS.filter(function(w){return w[3]<=todayStr()}).sort(function(a,b){return a[3]<b[3]?-1:a[3]>b[3]?1:0});
+  var seen=loadW();
+  function stats(){
+    var w=list.filter(function(x){return seen.indexOf(x[0])>-1}),n=list.length-w.length;
+    var wm=w.filter(function(x){return x[1]==="m"}).length,ws=w.length-wm;
+    var hw=sumM(w)/60,hl=sumM(list)/60-hw,pct=list.length?Math.round(100*w.length/list.length):0;
+    document.getElementById("ms").innerHTML='<div class="stats"><div class="stat"><b>'+w.length+' / '+list.length+'</b><span>Watched</span></div><div class="stat"><b>'+n+'</b><span>Still to watch</span></div><div class="stat"><b>'+hw.toFixed(1)+' h</b><span>Hours watched</span></div><div class="stat"><b>'+hl.toFixed(1)+' h</b><span>Hours left</span></div></div><p class="sub" style="margin:0">'+wm+' movies and '+ws+' shows watched · '+pct+'% complete</p><div class="bar"><i style="width:'+pct+'%"></i></div>';
+  }
+  function vis(){return list.filter(function(x){return mf==="all"||x[1]===mf})}
+  function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+  function banner(sl,col,g,title,sub,it,num){
+    var dn=it.filter(function(x){return seen.indexOf(x[0])>-1}).length;
+    var doneAll=it.length>0&&dn===it.length;
+    var art=SYM[g]?'<svg class="art" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"><path d="'+SYM[g]+'"/></svg>':'<div class="art big">'+esc(g)+'</div>';
+    return '<div class="ban'+(doneAll?" complete":"")+'" style="background:radial-gradient(circle at 85% 15%,'+col+' 0,transparent 65%),linear-gradient(135deg,'+col+',#0b0b12 90%)">'+art+(num?'<div class="num">'+num+'</div>':'')+'<img class="ph'+(num?'':' por')+'" src="images/'+sl+'.jpg" alt="" onload="this.parentNode.classList.add(\'hasph\')" onerror="this.remove()"><div class="bt"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div><span class="chip">'+(doneAll?"★ ":"")+dn+' / '+it.length+' watched</span></div>';
+  }
+  function grpHtml(b,it){return '<div class="grp">'+b+'<div class="gl">'+it.map(function(x){return rowHtml(x,false)}).join("")+'</div></div>'}
+  function rowHtml(x,showRank,rankNum){
+    var i=list.indexOf(x),on=seen.indexOf(x[0])>-1;
+    var badge=showRank?'<span class="tnum">#'+rankNum+'</span>':"";
+    return '<label class="row'+(on?" done":"")+'"><input type="checkbox" data-i="'+i+'"'+(on?" checked":"")+'>'+badge+'<span>'+esc(x[0])+'</span><small>'+(x[1]==="m"?"Movie":"Show")+' · '+(x[1]==="s"?"~":"")+(x[2]/60).toFixed(1)+' h<br>'+x[3].slice(0,4)+'</small></label>';
+  }
+  function rows(){
+    var v=vis(),h="";
+    if(msort==="phase"){
+      [1,2,3,4,5,6].forEach(function(n){
+        var it=v.filter(function(x){return phase(x[3])===n});
+        if(!it.length)return;
+        var P=PH[n];
+        h+=grpHtml(banner("phase-"+n,P[3],P[4],P[0],P[1]+" · "+P[2],it,n),it);
+      });
+    }else if(msort==="char"){
+      ORDER.concat(["Other"]).forEach(function(g){
+        var it=v.filter(function(x){return grp(x[0])===g});
+        if(!it.length)return;
+        var c=CI[g]||["#555",g.charAt(0)];
+        h+=grpHtml(banner(slug(g),c[0],c[1],g,it.length+" title"+(it.length>1?"s":""),it,""),it);
+      });
+    }else if(msort==="time"){
+      var tv=v.slice().sort(function(a,b){return timelineRank(a[0])-timelineRank(b[0])});
+      h='<div class="gl">'+tv.map(function(x,idx){return rowHtml(x,true,idx+1)}).join("")+'</div>';
+    }else{
+      h='<div class="gl">'+v.map(function(x){return rowHtml(x,false)}).join("")+'</div>';
+    }
+    document.getElementById("ml").innerHTML=h;
+
+    Array.prototype.forEach.call(document.querySelectorAll("#ml input[type=checkbox]"),function(c){
+      c.onchange=function(){
+        var t=list[+c.dataset.i][0],k=seen.indexOf(t);
+        if(c.checked&&k<0)seen.push(t);
+        if(!c.checked&&k>-1)seen.splice(k,1);
+        saveW(seen);stats();rows();
+      };
+    });
+  }
+  var h='<h1>MARK <span>YOURS</span></h1><p class="sub">Tick what you have watched. Your counts update instantly and are saved in this browser.</p><div id="ms"></div>';
+  h+='<div class="ctl">'+["all","m","s"].map(function(k){return '<button class="tab'+(mf===k?" on":"")+'" data-f="'+k+'">'+(k==="all"?"All":k==="m"?"Movies":"Shows")+'</button>'}).join("")+'<button class="tab" id="ma" style="margin-left:auto">Mark all shown</button><button class="tab" id="mc">Clear all</button></div>';
+  h+='<div class="ctl"><b class="sub" style="margin:0">Sort by</b>'+[["phase","Phase"],["char","Character"],["time","Timeline"],["rel","Release"]].map(function(k){return '<button class="tab'+(msort===k[0]?" on":"")+'" data-s="'+k[0]+'">'+k[1]+'</button>'}).join("")+'</div>';
+  h+='<div class="list" id="ml"></div>';
+  app.innerHTML=h;stats();rows();
+  Array.prototype.forEach.call(app.querySelectorAll("[data-f]"),function(b){b.onclick=function(){mf=b.dataset.f;markPage()}});
+  Array.prototype.forEach.call(app.querySelectorAll("[data-s]"),function(b){b.onclick=function(){msort=b.dataset.s;markPage()}});
+  document.getElementById("ma").onclick=function(){vis().forEach(function(x){if(seen.indexOf(x[0])<0)seen.push(x[0])});saveW(seen);stats();rows()};
+  document.getElementById("mc").onclick=function(){seen=[];saveW(seen);stats();rows()};
+}
+
+
+// Unified Single-Page App Router (#home, #browse, #mark, #<character-id>)
+function setActiveNav(page){
+  Array.prototype.forEach.call(document.querySelectorAll(".nav a[data-page]"),function(a){
+    if(a.dataset.page===page)a.classList.add("on");
+    else a.classList.remove("on");
+  });
+}
+
+function route(){
+  var raw=(location.hash||"").replace(/^#/,"");
+  vi=0;
+  if(!raw||raw==="home"){
+    setActiveNav("home");
+    document.title="MCU Codex";
+    welcome();
+  }else if(raw==="browse"){
+    setActiveNav("browse");
+    document.title="Browse · MCU Codex";
+    browseHome("");
+  }else if(raw==="mark"){
+    setActiveNav("mark");
+    document.title="Mark yours · MCU Codex";
+    markPage();
+  }else if(raw==="dev"){
+    setActiveNav("dev");
+    document.title="Developer · MCU Codex";
+    if(typeof window.renderDevPage==="function")window.renderDevPage();
+  }else{
+    var id=raw.replace(/^char\//,"");
+    var c=DATA.filter(function(x){return x.id===id})[0];
+    if(c){
+      setActiveNav("browse");
+      document.title=c.name+" · MCU Codex";
+      detail(c);
+    }else{
+      setActiveNav("home");
+      document.title="MCU Codex";
+      welcome();
+    }
+  }
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+route();
+
+
+// =========================================================================
+// CROSS-DEVICE LOGIN, CLOUD SYNC & DEVELOPER LOGIN MONITOR
+// 1) Paste your free Firebase web app config below.
+// 2) Add your own email address(es) to DEV_EMAILS to unlock the Dev Panel.
+// =========================================================================
+var FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+var DEV_EMAILS = [
+  "YOUR_DEV_EMAIL@gmail.com"
+];
+
+(function initCloudAuth(){
+  var nav=document.querySelector(".nav");
+  var modal=document.getElementById("authModal");
+  var body=document.getElementById("authBody");
+  var closeBtn=document.getElementById("authClose");
+  var devLink=document.getElementById("devNavLink");
+  if(!nav||!modal||!body)return;
+
+  var authBtn=document.createElement("button");
+  authBtn.className="auth-btn";
+  authBtn.type="button";
+  authBtn.id="authBtn";
+  nav.appendChild(authBtn);
+
+  var state={
+    configured: Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey!=="YOUR_API_KEY"),
+    ready: false,
+    user: null,
+    syncStatus: "local",
+    tab: "cloud",
+    mode: "signin",
+    msg: "",
+    msgOk: false,
+    devFilter: ""
+  };
+
+  var fb={auth:null,db:null,modAuth:null,modFs:null,unsub:null};
+
+  function isDev(user){
+    if(!user||!user.email)return false;
+    var em=user.email.toLowerCase();
+    return DEV_EMAILS.some(function(d){
+      return d && d!=="YOUR_DEV_EMAIL@gmail.com" && d.toLowerCase()===em;
+    });
+  }
+
+  function getDeviceLabel(){
+    var ua=navigator.userAgent||"";
+    var os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac/i.test(ua)?"macOS":/Linux/i.test(ua)?"Linux":"Device";
+    var br=/Edg/i.test(ua)?"Edge":/Chrome/i.test(ua)?"Chrome":/Firefox/i.test(ua)?"Firefox":/Safari/i.test(ua)?"Safari":"Browser";
+    return os+" · "+br;
+  }
+
+  function fmtTime(ms){
+    if(!ms)return "—";
+    try{return new Date(ms).toLocaleString()}catch(e){return String(ms)}
+  }
+
+  function paintNavBtn(){
+    if(state.user){
+      var label=(state.user.displayName||state.user.email||"Account").split("@")[0];
+      if(label.length>14)label=label.slice(0,13)+"…";
+      var dotCls=state.syncStatus==="syncing"?"busy":"ok";
+      authBtn.innerHTML='<span class="auth-dot '+dotCls+'"></span>'+esc(label);
+    }else{
+      authBtn.innerHTML='<span class="auth-dot"></span>Sign in';
+    }
+    if(devLink){
+      if(isDev(state.user))devLink.classList.add("show");
+      else devLink.classList.remove("show");
+    }
+  }
+
+  function mergeLists(a,b){
+    var map={},out=[];
+    (a||[]).concat(b||[]).forEach(function(t){if(t&&!map[t]){map[t]=1;out.push(t)}});
+    return out;
+  }
+
+  function refreshCurrentView(){
+    if(typeof route==="function")route();
+  }
+
+  window.cloudPushWatched=async function(arr){
+    if(!state.user||!fb.db||!fb.modFs)return;
+    state.syncStatus="syncing";
+    paintNavBtn();
+    try{
+      var ref=fb.modFs.doc(fb.db,"users",state.user.uid);
+      await fb.modFs.setDoc(ref,{
+        watched: arr,
+        watchedCount: arr.length,
+        updatedAt: Date.now()
+      },{merge:true});
+      state.syncStatus="synced";
+    }catch(e){
+      state.syncStatus="error";
+    }
+    paintNavBtn();
+  };
+
+  function encodeSyncCode(arr){
+    try{
+      var json=JSON.stringify({v:1,w:arr});
+      return "MCU1-"+btoa(unescape(encodeURIComponent(json)));
+    }catch(e){return "";}
+  }
+
+  function decodeSyncCode(code){
+    var clean=(code||"").trim().replace(/^MCU1-/,"");
+    var json=decodeURIComponent(escape(atob(clean)));
+    var obj=JSON.parse(json);
+    if(Array.isArray(obj))return obj;
+    if(obj&&Array.isArray(obj.w))return obj.w;
+    throw new Error("Invalid format");
+  }
+
+  // Developer Dashboard Page (#dev)
+  window.renderDevPage=async function(){
+    setAccent(null);
+    if(!state.configured){
+      app.innerHTML='<h1>DEV <span>PANEL</span></h1><div class="sec"><h3>Firebase Not Configured</h3><p>Add your Firebase keys to <code>FIREBASE_CONFIG</code> and your email to <code>DEV_EMAILS</code> in <code>index.html</code> to view user logins.</p></div>';
+      return;
+    }
+    if(!state.ready){
+      app.innerHTML='<h1>DEV <span>PANEL</span></h1><p class="sub">Connecting to Firebase…</p>';
+      return;
+    }
+    if(!isDev(state.user)){
+      app.innerHTML='<h1>DEV <span>PANEL</span></h1><div class="sec"><h3>Access Restricted</h3><p>Sign in with an authorized developer email to view user logins and activity.</p></div>';
+      return;
+    }
+
+    app.innerHTML='<div class="dev-head"><div><h1>DEV <span>PANEL</span></h1><p class="sub" style="margin:4px 0 0">Live user logins &amp; watched progress across MCU Codex.</p></div><button class="tab on" id="devRefresh" type="button">↻ Refresh</button></div><p class="sub">Loading login data…</p>';
+
+    try{
+      var qUsers=fb.modFs.query(fb.modFs.collection(fb.db,"users"),fb.modFs.orderBy("lastLoginAt","desc"),fb.modFs.limit(100));
+      var qLogs=fb.modFs.query(fb.modFs.collection(fb.db,"login_logs"),fb.modFs.orderBy("timestamp","desc"),fb.modFs.limit(50));
+      var res=await Promise.all([fb.modFs.getDocs(qUsers),fb.modFs.getDocs(qLogs)]);
+      var users=[],logs=[];
+      res[0].forEach(function(d){var x=d.data();x._id=d.id;users.push(x)});
+      res[1].forEach(function(d){logs.push(d.data())});
+
+      var now=Date.now(),dayAgo=now-864e5;
+      var active24=users.filter(function(u){return (u.lastLoginAt||0)>=dayAgo}).length;
+
+      function paintDev(){
+        var q=(state.devFilter||"").toLowerCase();
+        var fu=users.filter(function(u){return ((u.email||"")+" "+(u.displayName||"")+" "+(u.provider||"")).toLowerCase().indexOf(q)>-1});
+        var fl=logs.filter(function(l){return ((l.email||"")+" "+(l.displayName||"")+" "+(l.device||"")+" "+(l.provider||"")).toLowerCase().indexOf(q)>-1});
+
+        var h='<div class="dev-head"><div><h1>DEV <span>PANEL</span></h1><p class="sub" style="margin:4px 0 0">Signed in as developer: <b>'+esc(state.user.email)+'</b></p></div><button class="tab on" id="devRefresh" type="button">↻ Refresh</button></div>';
+        h+='<div class="stats">';
+        h+='<div class="stat"><b>'+users.length+'</b><span>Registered Users</span></div>';
+        h+='<div class="stat"><b>'+active24+'</b><span>Active (Last 24h)</span></div>';
+        h+='<div class="stat"><b>'+logs.length+'</b><span>Recent Logins</span></div>';
+        h+='</div>';
+        h+='<input id="devSearch" type="text" placeholder="Filter by email, name, or device…" value="'+esc(state.devFilter)+'">';
+
+        h+='<div class="sec"><h3>Users ('+fu.length+')</h3>';
+        if(fu.length){
+          h+='<div class="tw"><table><tr><th>User</th><th>Provider</th><th>Watched</th><th>Logins</th><th>Last Login</th></tr>';
+          h+=fu.map(function(u){
+            var nm=u.displayName?'<b>'+esc(u.displayName)+'</b><br><small style="color:var(--mute)">'+esc(u.email||u._id)+'</small>':'<b>'+esc(u.email||u._id)+'</b>';
+            var wc=typeof u.watchedCount==="number"?u.watchedCount:(Array.isArray(u.watched)?u.watched.length:0);
+            return '<tr><td>'+nm+'</td><td><span class="pill">'+esc(u.provider||"email")+'</span></td><td>'+wc+'</td><td>'+(u.loginCount||1)+'</td><td>'+esc(fmtTime(u.lastLoginAt||u.updatedAt))+'</td></tr>';
+          }).join("");
+          h+='</table></div>';
+        }else{
+          h+='<p class="empty" style="margin-top:6px">No users match.</p>';
+        }
+        h+='</div>';
+
+        h+='<div class="sec"><h3>Recent Login Activity ('+fl.length+')</h3>';
+        if(fl.length){
+          h+='<div class="tw"><table><tr><th>Time</th><th>Email</th><th>Provider</th><th>Device</th></tr>';
+          h+=fl.map(function(l){
+            return '<tr><td>'+esc(fmtTime(l.timestamp))+'</td><td><b>'+esc(l.email||l.uid||"—")+'</b></td><td><span class="pill">'+esc(l.provider||"email")+'</span></td><td>'+esc(l.device||"—")+'</td></tr>';
+          }).join("");
+          h+='</table></div>';
+        }else{
+          h+='<p class="empty" style="margin-top:6px">No login events recorded yet.</p>';
+        }
+        h+='</div>';
+
+        app.innerHTML=h;
+        var rb=document.getElementById("devRefresh");
+        if(rb)rb.onclick=function(){window.renderDevPage()};
+        var sb=document.getElementById("devSearch");
+        if(sb)sb.addEventListener("input",function(){
+          var p=sb.selectionStart;
+          state.devFilter=sb.value;
+          paintDev();
+          var n=document.getElementById("devSearch");
+          if(n){n.focus();n.setSelectionRange(p,p);}
+        });
+      }
+      paintDev();
+    }catch(e){
+      app.innerHTML='<div class="dev-head"><h1>DEV <span>PANEL</span></h1><button class="tab on" id="devRefresh" type="button">↻ Retry</button></div><div class="sec"><h3>Permission or Query Error</h3><p>'+esc(e.message||"Could not load logins. Check your Firestore Security Rules.")+'</p></div>';
+      var rb=document.getElementById("devRefresh");
+      if(rb)rb.onclick=function(){window.renderDevPage()};
+    }
+  };
+
+  function renderModal(){
+    var h='<div class="mtabs">';
+    h+='<button type="button" data-mtab="cloud" class="'+(state.tab==="cloud"?"on":"")+'">Cloud Login</button>';
+    h+='<button type="button" data-mtab="code" class="'+(state.tab==="code"?"on":"")+'">Sync Code</button>';
+    h+='</div>';
+
+    if(state.tab==="cloud"){
+      if(state.user){
+        var name=state.user.displayName||state.user.email||"User";
+        var init=name.charAt(0).toUpperCase();
+        var count=loadW().length;
+        h+='<div class="muser"><div class="mava">'+esc(init)+'</div><div><b>'+esc(name)+'</b><small>'+esc(state.user.email||"Signed in")+' · '+(state.syncStatus==="syncing"?"Syncing…":"Cloud synced")+'</small></div></div>';
+        h+='<p class="sub" style="margin:0 0 12px;font-size:.86rem"><b>'+count+'</b> watched title'+(count===1?"":"s")+' synced automatically across every device where you sign in.</p>';
+        if(isDev(state.user)){
+          h+='<button class="mbtn" id="mOpenDev" type="button">Open Developer Panel</button>';
+        }
+        h+='<button class="mbtn alt" id="mForceSync" type="button">Sync now</button>';
+        h+='<button class="mbtn danger" id="mSignOut" type="button">Sign out</button>';
+      }else{
+        if(!state.configured){
+          h+='<div class="mmsg" style="margin:0 0 14px"><b>Setup needed (2 mins):</b> Open <code>index.html</code> and paste your free Firebase keys into <code>FIREBASE_CONFIG</code> to activate Google &amp; Email login. Until then, use the <b>Sync Code</b> tab to move progress between devices!</div>';
+        }
+        h+='<button class="mbtn alt" id="mGoogle" type="button">Continue with Google</button>';
+        h+='<div class="mdiv">or with email</div>';
+        h+='<form id="mForm">';
+        h+='<div class="mfield"><label for="mEmail">Email</label><input id="mEmail" type="email" required placeholder="you@example.com" autocomplete="email"></div>';
+        h+='<div class="mfield"><label for="mPass">Password</label><input id="mPass" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="'+(state.mode==="signin"?"current-password":"new-password")+'"></div>';
+        h+='<button class="mbtn" type="submit">'+(state.mode==="signin"?"Sign in":"Create account")+'</button>';
+        h+='</form>';
+        h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">';
+        h+='<button class="mlink" id="mToggleMode" type="button">'+(state.mode==="signin"?"Need an account? Sign up":"Already have an account? Sign in")+'</button>';
+        if(state.mode==="signin")h+='<button class="mlink" id="mReset" type="button">Forgot password?</button>';
+        h+='</div>';
+      }
+    }else{
+      var myCode=encodeSyncCode(loadW());
+      h+='<div class="mfield"><label>Your Device Sync Code ('+loadW().length+' titles)</label><textarea id="mOutCode" readonly>'+esc(myCode)+'</textarea></div>';
+      h+='<button class="mbtn" id="mCopyCode" type="button">Copy sync code</button>';
+      h+='<div class="mdiv">import from another device</div>';
+      h+='<div class="mfield"><label for="mInCode">Paste Sync Code</label><textarea id="mInCode" placeholder="Paste MCU1-... code here"></textarea></div>';
+      h+='<div style="display:flex;gap:8px"><button class="mbtn" id="mImportMerge" type="button">Merge</button><button class="mbtn alt" id="mImportReplace" type="button">Replace</button></div>';
+    }
+
+    if(state.msg){
+      h+='<div class="mmsg'+(state.msgOk?" ok":"")+'">'+esc(state.msg)+'</div>';
+    }
+    body.innerHTML=h;
+
+    Array.prototype.forEach.call(body.querySelectorAll("[data-mtab]"),function(b){
+      b.onclick=function(){state.tab=b.dataset.mtab;state.msg="";renderModal()};
+    });
+
+    var odBtn=document.getElementById("mOpenDev");
+    if(odBtn)odBtn.onclick=function(){closeModal();location.hash="#dev"};
+
+    var gBtn=document.getElementById("mGoogle");
+    if(gBtn)gBtn.onclick=async function(){
+      if(!state.configured){state.msg="Paste your Firebase keys into FIREBASE_CONFIG in index.html first.";state.msgOk=false;renderModal();return;}
+      if(!state.ready){state.msg="Still connecting to Firebase, try again in a second.";state.msgOk=false;renderModal();return;}
+      try{
+        state.msg="Opening Google Sign-In…";state.msgOk=true;renderModal();
+        var prov=new fb.modAuth.GoogleAuthProvider();
+        await fb.modAuth.signInWithPopup(fb.auth,prov);
+        state.msg="Signed in with Google!";state.msgOk=true;renderModal();
+      }catch(e){
+        state.msg=e.message||"Google sign-in failed.";state.msgOk=false;renderModal();
+      }
+    };
+
+    var form=document.getElementById("mForm");
+    if(form)form.onsubmit=async function(ev){
+      ev.preventDefault();
+      if(!state.configured){state.msg="Paste your Firebase keys into FIREBASE_CONFIG in index.html first.";state.msgOk=false;renderModal();return;}
+      if(!state.ready){state.msg="Still connecting to Firebase, try again in a second.";state.msgOk=false;renderModal();return;}
+      var em=document.getElementById("mEmail").value.trim();
+      var pw=document.getElementById("mPass").value;
+      try{
+        if(state.mode==="signin"){
+          await fb.modAuth.signInWithEmailAndPassword(fb.auth,em,pw);
+          state.msg="Signed in!";state.msgOk=true;
+        }else{
+          await fb.modAuth.createUserWithEmailAndPassword(fb.auth,em,pw);
+          state.msg="Account created & synced!";state.msgOk=true;
+        }
+        renderModal();
+      }catch(e){
+        state.msg=(e.message||"Authentication error.").replace(/^Firebase:\s*/,"");
+        state.msgOk=false;renderModal();
+      }
+    };
+
+    var tMode=document.getElementById("mToggleMode");
+    if(tMode)tMode.onclick=function(){state.mode=state.mode==="signin"?"signup":"signin";state.msg="";renderModal()};
+
+    var rBtn=document.getElementById("mReset");
+    if(rBtn)rBtn.onclick=async function(){
+      if(!state.configured||!state.ready){state.msg="Configure Firebase first to send password reset emails.";state.msgOk=false;renderModal();return;}
+      var em=(document.getElementById("mEmail")||{}).value||"";
+      em=em.trim();
+      if(!em){state.msg="Enter your email address above first.";state.msgOk=false;renderModal();return;}
+      try{
+        await fb.modAuth.sendPasswordResetEmail(fb.auth,em);
+        state.msg="Password reset email sent to "+em;state.msgOk=true;renderModal();
+      }catch(e){
+        state.msg=(e.message||"Could not send reset email.").replace(/^Firebase:\s*/,"");state.msgOk=false;renderModal();
+      }
+    };
+
+    var sOut=document.getElementById("mSignOut");
+    if(sOut)sOut.onclick=async function(){
+      if(fb.unsub){fb.unsub();fb.unsub=null;}
+      try{sessionStorage.removeItem("mcu-logged-uid")}catch(e){}
+      if(fb.auth&&fb.modAuth)await fb.modAuth.signOut(fb.auth);
+      state.user=null;state.syncStatus="local";state.msg="Signed out. Local progress is still saved on this browser.";state.msgOk=true;
+      paintNavBtn();renderModal();
+      if(location.hash==="#dev")refreshCurrentView();
+    };
+
+    var fSync=document.getElementById("mForceSync");
+    if(fSync)fSync.onclick=async function(){
+      await window.cloudPushWatched(loadW());
+      state.msg="Progress synced to cloud!";state.msgOk=true;renderModal();
+    };
+
+    var cBtn=document.getElementById("mCopyCode");
+    if(cBtn)cBtn.onclick=function(){
+      var ta=document.getElementById("mOutCode");
+      ta.select();
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).catch(function(){document.execCommand("copy")});
+      }else{document.execCommand("copy");}
+      state.msg="Sync code copied! Paste it on your other device.";state.msgOk=true;renderModal();
+    };
+
+    function doImport(replace){
+      var raw=(document.getElementById("mInCode")||{}).value||"";
+      try{
+        var incoming=decodeSyncCode(raw);
+        var next=replace?incoming:mergeLists(loadW(),incoming);
+        saveW(next);
+        refreshCurrentView();
+        state.msg=(replace?"Replaced with ":"Merged ")+next.length+" watched titles!";state.msgOk=true;
+        renderModal();
+      }catch(e){
+        state.msg="Invalid sync code. Make sure you copied the entire MCU1-... code.";state.msgOk=false;renderModal();
+      }
+    }
+    var imMerge=document.getElementById("mImportMerge");
+    if(imMerge)imMerge.onclick=function(){doImport(false)};
+    var imRep=document.getElementById("mImportReplace");
+    if(imRep)imRep.onclick=function(){doImport(true)};
+  }
+
+  function openModal(){state.msg="";modal.classList.add("open");renderModal()}
+  function closeModal(){modal.classList.remove("open")}
+  authBtn.onclick=openModal;
+  closeBtn.onclick=closeModal;
+  modal.onclick=function(e){if(e.target===modal)closeModal()};
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("open"))closeModal()});
+
+  paintNavBtn();
+
+  // Dynamically load Firebase SDK only if config keys are provided
+  if(state.configured){
+    (async function bootFirebase(){
+      try{
+        var base="https://www.gstatic.com/firebasejs/10.14.1/";
+        var modApp=await import(base+"firebase-app.js");
+        var modAuth=await import(base+"firebase-auth.js");
+        var modFs=await import(base+"firebase-firestore.js");
+        var fbApp=modApp.initializeApp(FIREBASE_CONFIG);
+        fb.auth=modAuth.getAuth(fbApp);
+        fb.db=modFs.getFirestore(fbApp);
+        fb.modAuth=modAuth;
+        fb.modFs=modFs;
+        state.ready=true;
+
+        modAuth.onAuthStateChanged(fb.auth,async function(user){
+          if(fb.unsub){fb.unsub();fb.unsub=null;}
+          state.user=user;
+          if(!user){
+            state.syncStatus="local";
+            paintNavBtn();
+            if(modal.classList.contains("open"))renderModal();
+            if(location.hash==="#dev")refreshCurrentView();
+            return;
+          }
+          state.syncStatus="syncing";
+          paintNavBtn();
+          var ref=modFs.doc(fb.db,"users",user.uid);
+          var provider=(user.providerData&&user.providerData[0]&&user.providerData[0].providerId)||"password";
+          var device=getDeviceLabel();
+          var now=Date.now();
+          try{
+            var snap=await modFs.getDoc(ref);
+            var cloudList=(snap.exists()&&Array.isArray(snap.data().watched))?snap.data().watched:[];
+            var merged=mergeLists(loadW(),cloudList);
+            try{localStorage.setItem("mcu-watched",JSON.stringify(merged))}catch(e){}
+
+            var loggedUid=null;
+            try{loggedUid=sessionStorage.getItem("mcu-logged-uid")}catch(e){}
+            var isNewSession=(loggedUid!==user.uid);
+
+            var payload={
+              email: user.email||"",
+              displayName: user.displayName||"",
+              provider: provider,
+              watched: merged,
+              watchedCount: merged.length,
+              lastLoginAt: now,
+              updatedAt: now,
+              device: device
+            };
+            if(isNewSession){
+              payload.loginCount=modFs.increment(1);
+            }
+            await modFs.setDoc(ref,payload,{merge:true});
+
+            if(isNewSession){
+              try{sessionStorage.setItem("mcu-logged-uid",user.uid)}catch(e){}
+              modFs.addDoc(modFs.collection(fb.db,"login_logs"),{
+                uid: user.uid,
+                email: user.email||"",
+                displayName: user.displayName||"",
+                provider: provider,
+                timestamp: now,
+                device: device
+              }).catch(function(){});
+            }
+
+            state.syncStatus="synced";
+            paintNavBtn();
+            refreshCurrentView();
+            if(modal.classList.contains("open"))renderModal();
+
+            // Live cross-device listener
+            fb.unsub=modFs.onSnapshot(ref,function(s){
+              if(!s.exists())return;
+              var remote=s.data().watched;
+              if(!Array.isArray(remote))return;
+              var localStr=JSON.stringify(loadW());
+              var remoteStr=JSON.stringify(remote);
+              if(localStr!==remoteStr){
+                try{localStorage.setItem("mcu-watched",remoteStr)}catch(e){}
+                if(location.hash!=="#dev")refreshCurrentView();
+              }
+            });
+          }catch(e){
+            state.syncStatus="error";
+            paintNavBtn();
+          }
+        });
+      }catch(e){
+        console.error("Firebase init failed:",e);
+      }
+    })();
+  }
+})();
+
+</script>
+</body>
+</html>

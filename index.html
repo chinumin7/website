@@ -1740,7 +1740,7 @@ function allWorks(){return WORKS.concat(FWORKS)}
 // =========================================================================
 // TMDB POSTERS  (paste your free TMDB v3 API key below)
 // =========================================================================
-var TMDB_KEY="ac951ca10e6e8243f16279e32c6dc785";
+var TMDB_KEY="PASTE_YOUR_API_KEY_HERE";
 var TMDB_IMG="https://image.tmdb.org/t/p/w185";
 var tmdbCache=(function(){try{return JSON.parse(localStorage.getItem("mcu-tmdb")||"{}")}catch(e){return {}}})();
 
@@ -2782,7 +2782,9 @@ var DEV_EMAILS = [
     devFilter: ""
   };
 
-  var fb={auth:null,db:null,modAuth:null,modFs:null,unsub:null};
+  var fb={auth:null,db:null,modAuth:null,modFs:null,unsub:null,devUnsubs:[]};
+  function clearDevListeners(){while(fb.devUnsubs.length){try{fb.devUnsubs.pop()()}catch(e){}}}
+  window.addEventListener("hashchange",function(){if((location.hash||"")!=="#dev")clearDevListeners()});
 
   function isDev(user){
     if(!user||!user.email)return false;
@@ -2895,8 +2897,9 @@ var DEV_EMAILS = [
     throw new Error("Invalid format");
   }
 
-  // Developer Dashboard Page (#dev)
-  window.renderDevPage=async function(){
+  // Developer Dashboard Page (#dev) — Real-Time Live Updates
+  window.renderDevPage=function(){
+    clearDevListeners();
     setAccent(null);
     if(!state.configured){
       app.innerHTML='<h1>DEV <span>PANEL</span></h1><div class="sec"><h3>Firebase Not Configured</h3><p>Add your Firebase keys to <code>FIREBASE_CONFIG</code> and your email to <code>DEV_EMAILS</code> in <code>index.html</code> to view user logins.</p></div>';
@@ -2911,73 +2914,108 @@ var DEV_EMAILS = [
       return;
     }
 
-    app.innerHTML='<div class="dev-head"><div><h1>DEV <span>PANEL</span></h1><p class="sub" style="margin:4px 0 0">Live user logins &amp; watched progress across MCU Codex.</p></div><button class="tab on" id="devRefresh" type="button">↻ Refresh</button></div><p class="sub">Loading login data…</p>';
+    app.innerHTML='<div class="dev-head"><div><h1>DEV <span>PANEL</span></h1><p class="sub" style="margin:4px 0 0">Connecting live listeners to Firestore…</p></div><button class="tab on" id="devRefresh" type="button">↻ Reconnect</button></div>';
 
-    try{
-      var qUsers=fb.modFs.query(fb.modFs.collection(fb.db,"users"),fb.modFs.orderBy("lastLoginAt","desc"),fb.modFs.limit(100));
-      var qLogs=fb.modFs.query(fb.modFs.collection(fb.db,"login_logs"),fb.modFs.orderBy("timestamp","desc"),fb.modFs.limit(50));
-      var res=await Promise.all([fb.modFs.getDocs(qUsers),fb.modFs.getDocs(qLogs)]);
-      var users=[],logs=[];
-      res[0].forEach(function(d){var x=d.data();x._id=d.id;users.push(x)});
-      res[1].forEach(function(d){logs.push(d.data())});
+    var users=[],logs=[],usersErr="",logsErr="",lastSync=0;
+
+    function paintDev(){
+      if((location.hash||"")!=="#dev")return;
+      var activeEl=document.activeElement;
+      var wasSearch=activeEl&&activeEl.id==="devSearch";
+      var selPos=wasSearch?activeEl.selectionStart:null;
 
       var now=Date.now(),dayAgo=now-864e5;
-      var active24=users.filter(function(u){return (u.lastLoginAt||0)>=dayAgo}).length;
+      var active24=users.filter(function(u){return (u.lastLoginAt||u.updatedAt||0)>=dayAgo}).length;
+      var q=(state.devFilter||"").toLowerCase();
+      var fu=users.filter(function(u){return ((u.email||"")+" "+(u.displayName||"")+" "+(u.provider||"")).toLowerCase().indexOf(q)>-1});
+      var fl=logs.filter(function(l){return ((l.email||"")+" "+(l.displayName||"")+" "+(l.device||"")+" "+(l.provider||"")).toLowerCase().indexOf(q)>-1});
 
-      function paintDev(){
-        var q=(state.devFilter||"").toLowerCase();
-        var fu=users.filter(function(u){return ((u.email||"")+" "+(u.displayName||"")+" "+(u.provider||"")).toLowerCase().indexOf(q)>-1});
-        var fl=logs.filter(function(l){return ((l.email||"")+" "+(l.displayName||"")+" "+(l.device||"")+" "+(l.provider||"")).toLowerCase().indexOf(q)>-1});
+      var h='<div class="dev-head"><div><h1>DEV <span>PANEL</span></h1><p class="sub" style="margin:4px 0 0">Signed in as developer: <b>'+esc(state.user.email)+'</b> · <span class="pill" style="background:rgba(34,197,94,.16);color:#22c55e">● Live</span>'+(lastSync?' · Updated '+esc(new Date(lastSync).toLocaleTimeString()):'')+'</p></div><button class="tab on" id="devRefresh" type="button">↻ Reconnect</button></div>';
 
-        var h='<div class="dev-head"><div><h1>DEV <span>PANEL</span></h1><p class="sub" style="margin:4px 0 0">Signed in as developer: <b>'+esc(state.user.email)+'</b></p></div><button class="tab on" id="devRefresh" type="button">↻ Refresh</button></div>';
-        h+='<div class="stats">';
-        h+='<div class="stat"><b>'+users.length+'</b><span>Registered Users</span></div>';
-        h+='<div class="stat"><b>'+active24+'</b><span>Active (Last 24h)</span></div>';
-        h+='<div class="stat"><b>'+logs.length+'</b><span>Recent Logins</span></div>';
-        h+='</div>';
-        h+='<input id="devSearch" type="text" placeholder="Filter by email, name, or device…" value="'+esc(state.devFilter)+'">';
+      if(usersErr||logsErr||state.lastLogErr){
+        var errs=[usersErr,logsErr,state.lastLogErr?("login_logs write: "+state.lastLogErr):""].filter(Boolean).join(" | ");
+        h+='<div class="mmsg" style="margin:0 0 14px"><b>Firestore notice:</b> '+esc(errs)+'</div>';
+      }
 
-        h+='<div class="sec"><h3>Users ('+fu.length+')</h3>';
-        if(fu.length){
-          h+='<div class="tw"><table><tr><th>User</th><th>Provider</th><th>Watched</th><th>Logins</th><th>Last Login</th></tr>';
-          h+=fu.map(function(u){
-            var nm=u.displayName?'<b>'+esc(u.displayName)+'</b><br><small style="color:var(--mute)">'+esc(u.email||u._id)+'</small>':'<b>'+esc(u.email||u._id)+'</b>';
-            var wc=typeof u.watchedCount==="number"?u.watchedCount:(Array.isArray(u.watched)?u.watched.length:0);
-            return '<tr><td>'+nm+'</td><td><span class="pill">'+esc(u.provider||"email")+'</span></td><td>'+wc+'</td><td>'+(u.loginCount||1)+'</td><td>'+esc(fmtTime(u.lastLoginAt||u.updatedAt))+'</td></tr>';
-          }).join("");
-          h+='</table></div>';
-        }else{
-          h+='<p class="empty" style="margin-top:6px">No users match.</p>';
-        }
-        h+='</div>';
+      h+='<div class="stats">';
+      h+='<div class="stat"><b>'+users.length+'</b><span>Registered Users</span></div>';
+      h+='<div class="stat"><b>'+active24+'</b><span>Active (Last 24h)</span></div>';
+      h+='<div class="stat"><b>'+logs.length+'</b><span>Recent Logins</span></div>';
+      h+='</div>';
+      h+='<input id="devSearch" type="text" placeholder="Filter by email, name, or device…" value="'+esc(state.devFilter)+'">';
 
-        h+='<div class="sec"><h3>Recent Login Activity ('+fl.length+')</h3>';
-        if(fl.length){
-          h+='<div class="tw"><table><tr><th>Time</th><th>Email</th><th>Provider</th><th>Device</th></tr>';
-          h+=fl.map(function(l){
-            return '<tr><td>'+esc(fmtTime(l.timestamp))+'</td><td><b>'+esc(l.email||l.uid||"—")+'</b></td><td><span class="pill">'+esc(l.provider||"email")+'</span></td><td>'+esc(l.device||"—")+'</td></tr>';
-          }).join("");
-          h+='</table></div>';
-        }else{
-          h+='<p class="empty" style="margin-top:6px">No login events recorded yet.</p>';
-        }
-        h+='</div>';
+      h+='<div class="sec"><h3>Users ('+fu.length+')</h3>';
+      if(fu.length){
+        h+='<div class="tw"><table><tr><th>User</th><th>Provider</th><th>Watched</th><th>Logins</th><th>Last Login</th></tr>';
+        h+=fu.map(function(u){
+          var nm=u.displayName?'<b>'+esc(u.displayName)+'</b><br><small style="color:var(--mute)">'+esc(u.email||u._id)+'</small>':'<b>'+esc(u.email||u._id)+'</b>';
+          var wc=typeof u.watchedCount==="number"?u.watchedCount:(Array.isArray(u.watched)?u.watched.length:0);
+          return '<tr><td>'+nm+'</td><td><span class="pill">'+esc(u.provider||"email")+'</span></td><td>'+wc+'</td><td>'+(u.loginCount||1)+'</td><td>'+esc(fmtTime(u.lastLoginAt||u.updatedAt))+'</td></tr>';
+        }).join("");
+        h+='</table></div>';
+      }else{
+        h+='<p class="empty" style="margin-top:6px">No users match.</p>';
+      }
+      h+='</div>';
 
-        app.innerHTML=h;
-        var rb=document.getElementById("devRefresh");
-        if(rb)rb.onclick=function(){window.renderDevPage()};
-        var sb=document.getElementById("devSearch");
-        if(sb)sb.addEventListener("input",function(){
-          var p=sb.selectionStart;
+      h+='<div class="sec"><h3>Recent Login Activity ('+fl.length+')</h3>';
+      if(fl.length){
+        h+='<div class="tw"><table><tr><th>Time</th><th>Email</th><th>Provider</th><th>Device</th></tr>';
+        h+=fl.map(function(l){
+          return '<tr><td>'+esc(fmtTime(l.timestamp))+'</td><td><b>'+esc(l.email||l.uid||"—")+'</b></td><td><span class="pill">'+esc(l.provider||"email")+'</span></td><td>'+esc(l.device||"—")+'</td></tr>';
+        }).join("");
+        h+='</table></div>';
+      }else{
+        h+='<p class="empty" style="margin-top:6px">No login events recorded yet.</p>';
+      }
+      h+='</div>';
+
+      app.innerHTML=h;
+      var rb=document.getElementById("devRefresh");
+      if(rb)rb.onclick=function(){window.renderDevPage()};
+      var sb=document.getElementById("devSearch");
+      if(sb){
+        sb.addEventListener("input",function(){
           state.devFilter=sb.value;
           paintDev();
-          var n=document.getElementById("devSearch");
-          if(n){n.focus();n.setSelectionRange(p,p);}
         });
+        if(wasSearch){
+          sb.focus();
+          if(selPos!==null)sb.setSelectionRange(selPos,selPos);
+        }
       }
-      paintDev();
+    }
+
+    try{
+      var qUsers=fb.modFs.query(fb.modFs.collection(fb.db,"users"),fb.modFs.limit(150));
+      var qLogs=fb.modFs.query(fb.modFs.collection(fb.db,"login_logs"),fb.modFs.orderBy("timestamp","desc"),fb.modFs.limit(50));
+
+      var u1=fb.modFs.onSnapshot(qUsers,function(snap){
+        users=[];
+        snap.forEach(function(d){var x=d.data();x._id=d.id;users.push(x)});
+        users.sort(function(a,b){return (b.lastLoginAt||b.updatedAt||0)-(a.lastLoginAt||a.updatedAt||0)});
+        usersErr="";
+        lastSync=Date.now();
+        paintDev();
+      },function(err){
+        usersErr="users read: "+(err&&err.message||"Permission denied");
+        paintDev();
+      });
+
+      var u2=fb.modFs.onSnapshot(qLogs,function(snap){
+        logs=[];
+        snap.forEach(function(d){logs.push(d.data())});
+        logsErr="";
+        lastSync=Date.now();
+        paintDev();
+      },function(err){
+        logsErr="login_logs read: "+(err&&err.message||"Permission denied");
+        paintDev();
+      });
+
+      fb.devUnsubs.push(u1,u2);
     }catch(e){
-      app.innerHTML='<div class="dev-head"><h1>DEV <span>PANEL</span></h1><button class="tab on" id="devRefresh" type="button">↻ Retry</button></div><div class="sec"><h3>Permission or Query Error</h3><p>'+esc(e.message||"Could not load logins. Check your Firestore Security Rules.")+'</p></div>';
+      app.innerHTML='<div class="dev-head"><h1>DEV <span>PANEL</span></h1><button class="tab on" id="devRefresh" type="button">↻ Retry</button></div><div class="sec"><h3>Listener Error</h3><p>'+esc(e.message||"Could not start live listeners.")+'</p></div>';
       var rb=document.getElementById("devRefresh");
       if(rb)rb.onclick=function(){window.renderDevPage()};
     }
@@ -3219,7 +3257,10 @@ var DEV_EMAILS = [
                 provider: provider,
                 timestamp: now,
                 device: device
-              }).catch(function(){});
+              }).catch(function(err){
+                state.lastLogErr=(err&&err.message)||"Blocked by Firestore rules";
+                console.warn("login_logs write failed:",err);
+              });
             }
 
             state.syncStatus="synced";
